@@ -1,0 +1,488 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Atelier stratégie</title>
+<script src="https://docs.getgrist.com/grist-plugin-api.js"></script>
+<style>
+
+:root{color-scheme:light;--bg:#fff;--ink:#26211e;--soft:#6a5f58;--zone:#f3efec;--line:#d5ccc6;--red:#b01722;--bar:#a3141f;--taupe:#75665c;--ok:#22663f;--redz:#fdeceb}
+
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Tahoma,Verdana,"DejaVu Sans",sans-serif;overflow-x:clip}
+h1,h2,h3,p{margin:0}h1{font-size:30px;line-height:1.1}h2{font-size:24px;line-height:1.2}h3{font-size:17px;line-height:1.35}
+.wrap{max-width:1240px;margin:auto;padding-inline:max(16px,3vw)}
+.s{color:var(--soft);font-size:14px}.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}.sp{justify-content:space-between}
+button,select,input{font:inherit;color:inherit;min-height:44px;border:1px solid var(--taupe);border-radius:6px;background:var(--bg);padding:8px 14px;max-width:100%}
+button{cursor:pointer}button:hover{background:var(--zone)}button:disabled{opacity:.5;cursor:default}
+:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.pri{background:var(--bar);border-color:var(--bar);color:#fff}.pri:hover{background:#84101a}
+.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}.on:hover{background:var(--ink)}
+.tag{font-size:13px;font-weight:700;padding:2px 8px;border-radius:4px;white-space:nowrap;background:var(--bar);color:#fff}.tag.AV{background:#66584f}
+.tag.at{background:#22663f}
+[hidden]{display:none!important}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+
+header{background:var(--bar);color:#fff;padding-top:20px}
+header .s{color:#ffe3e1}
+nav{display:flex;gap:4px;margin-top:16px;overflow-x:auto}
+nav button{flex:none;border:0;border-radius:6px 6px 0 0;background:#84101a;color:#fff}
+nav button:hover{background:#6d0c15}nav button[aria-current=page]{background:var(--bg);color:var(--ink);font-weight:700}
+header :focus-visible{outline-color:#fff;outline-offset:-4px}
+main{padding-block:24px 56px}
+
+
+.card{border:1px solid var(--line);border-radius:8px;margin-top:18px;overflow:hidden}
+.card>.h{background:var(--zone);padding:14px 16px;display:flex;gap:12px;align-items:center;flex-wrap:wrap}.card>.h h3{flex:1 1 260px}
+.lk{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 16px;align-items:center;padding:12px 16px;border-top:1px solid var(--line)}
+
+.og{padding:9px 16px;border-top:1px solid var(--line);font-size:14px;font-weight:700;display:flex;gap:9px;align-items:center}.og::before{content:'';width:12px;height:12px;border-radius:50%;background:var(--taupe)}.og.C::before{background:var(--bg);border:3px solid var(--red)}.og.E::before{background:var(--red)}.og+.lk{border-top:0;padding-top:4px}
+.lk.ret .t{text-decoration:line-through;color:var(--soft)}
+.lk input{grid-column:1/-1}
+.st{font-weight:700;font-size:14px}.st.v,.st.a{color:var(--ok)}.st.r{color:var(--red)}
+.foot{padding:12px 16px;border-top:1px solid var(--line)}
+.pick{margin-top:12px;display:grid;gap:10px}.opts{max-height:300px;overflow:auto;border:1px solid var(--line);border-radius:6px}
+.opts button{display:block;width:100%;text-align:left;border:0;border-bottom:1px solid var(--line);border-radius:0}
+.end{margin-top:20px;padding:16px;background:var(--zone);border-radius:8px}
+.kp{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:16px;margin:20px 0}.kp b{display:block;font-size:40px;line-height:1.1}.kp .z{color:var(--red)}
+.or{display:grid;grid-template-columns:250px minmax(0,1fr);gap:20px;padding:18px 0;border-top:2px solid var(--ink)}
+.or .n{font-size:52px;font-weight:700;line-height:1}
+.cells{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px}
+.c{display:flex;flex-direction:column;text-align:left;justify-content:space-between;gap:8px;padding:12px;background:var(--zone);border-color:transparent;font-size:14px;line-height:1.35}
+.c .q{display:flex;gap:4px;align-items:center;flex-wrap:wrap}.c .q b{font-size:24px;margin-right:6px}
+.c i{width:13px;height:13px;border-radius:2px;background:#b01722}.c i.AV{background:var(--taupe)}
+.c.z{background:var(--redz);border:2px dashed var(--red)}.c.z b{color:var(--red)}.c.at{background:#e2f1e7;border:2px solid var(--ok)}.c .tag{align-self:flex-start;margin-bottom:6px;display:table}.c[aria-expanded=true]{outline:3px solid var(--ink)}
+.det{grid-column:1/-1;padding:14px 16px;border:1px solid var(--ink);border-radius:6px}.det ul{margin:8px 0 0;padding:0;list-style:none;display:grid;gap:8px}
+.leg i{display:inline-block;width:13px;height:13px;border-radius:2px;background:#b01722;margin:0 5px 0 10px;vertical-align:-1px}.leg i.AV{background:var(--taupe)}
+.rl{display:grid;grid-template-columns:340px minmax(0,1fr);gap:28px;margin-top:20px;align-items:start}
+.rl .card{margin-top:0}.wh{display:block;width:100%;max-width:340px;margin:auto}.wh g{transform-origin:170px 170px;transition:transform 2.6s cubic-bezier(.15,.7,.15,1)}.wh text{font-size:15px;font-weight:700;text-anchor:middle}
+.go{width:100%;margin-top:12px;font-weight:700;min-height:52px}.tm{font-size:40px;font-weight:700;line-height:1;font-variant-numeric:tabular-nums}.tm.z{color:var(--red)}
+.demo{background:var(--zone);padding:12px 16px;border-radius:8px;margin-bottom:22px}
+.pcs{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px;margin-top:12px}.pc{display:flex;flex-direction:column;gap:6px;text-align:left;border:3px solid var(--taupe);border-radius:10px;padding:14px;min-height:150px}.pc.me{border-color:var(--red);background:var(--redz)}.pc span:last-child{margin-top:auto}
+.say{background:var(--bar);color:#fff;border-radius:8px;padding:18px 20px;margin-bottom:14px}.say.o{background:#66584f}.say p{font-size:24px;font-weight:700;line-height:1.2}
+.emp{background:var(--zone);border-radius:8px;padding:28px 24px;display:grid;gap:8px}
+section.b{margin-top:36px}table{width:100%;border-collapse:collapse;margin-top:12px}th,td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:middle}th{font-size:14px;color:var(--soft)}.num{text-align:right;font-variant-numeric:tabular-nums}
+td.num.z{color:var(--red);font-weight:700}
+@media(max-width:760px){.or{grid-template-columns:minmax(0,1fr)}.rl{grid-template-columns:minmax(0,1fr)}.kp{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){.lk{grid-template-columns:minmax(0,1fr)}.cells{grid-template-columns:repeat(2,minmax(0,1fr))}table{font-size:13px}th,td{padding:8px 3px}th{font-size:13px}td{overflow-wrap:anywhere}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{border:0;padding:3px 0}}
+
+body{font-size:15px}.ban{border:1px solid var(--red);background:var(--redz);border-radius:8px;padding:12px 16px;margin-bottom:18px}.ban ul{margin:6px 0 0;padding-left:20px}
+#toast{position:fixed;left:16px;right:16px;bottom:16px;max-width:560px;margin:auto;background:var(--ink);color:#fff;padding:12px 16px;border-radius:8px;z-index:9}#toast.err{background:#84101a}
+header button.who{background:#84101a;border-color:#fff;color:#fff}
+.names{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:8px;margin-top:10px}.names button{text-align:left}
+.c>span:first-child{display:-webkit-box;-webkit-line-clamp:6;-webkit-box-orient:vertical;overflow:hidden}
+.pr{font-weight:700;font-size:13px;margin-right:6px}.pr.P1{color:#b01722}.pr.P2{color:#8a5a00}.pr.P3{color:#4b6474}
+</style>
+</head>
+<body>
+<header><div class="wrap"><div class="row sp"><h1>Atelier stratégie</h1><div class="row" id="id"></div></div>
+<nav aria-label="Vues"><button data-v="rou">Roulette</button><button data-v="moi">Mes projets</button><button data-v="mur">Vue collective</button><button data-v="fin">Restitution</button><button data-v="adm">Administration</button></nav></div></header>
+<main class="wrap" id="m"><p>Chargement…</p></main>
+<div id="toast" role="status" hidden></div>
+<script>
+/* =========================================================
+   CONFIGURATION
+   ========================================================= */
+const CONFIG = {
+  motDePasse: 'a-changer',            // mot de passe de l'onglet Administration : À REMPLACER
+  tableGroupes: 'Atelier_Groupes',
+  tableDecisions: 'Atelier_Decisions',
+  tableProjets: 'Liste_PEPS_AV',
+  tableMEO: 'Liste_Action_MEO',
+  tablesRecap: /^Recap_(SDACR|PE)_(\d{2})_(\d{2})$/i,
+  nomsTypes: {SDACR: 'SDACR', PE: 'Projet d’Établissement'},
+  natures: ['PEPS', 'AV'],
+  // Noms de colonnes acceptés (accents, espaces et majuscules ignorés)
+  recap: {obj: ['ID_Objectif'], res: ['Resultat_Attendu'], prio: ['Priorite'], fait: ['Realise'],
+          eqdir: ['ID_Projet_Action', 'Projet_Action_EQDIR'], pilotage: ['Projet_Action_Pilotage']},
+  projet: {lab: ['ID_Projet_Action', 'ID_Projet_Action_AV', 'Libelle', 'Intitule', 'Nom'], nat: ['Nature', 'Nature_Action', 'Type'], porteur: ['Porteur', 'Porteur_Projet']},
+  meo: {proj: ['ID_Projet_Action_AV'], nat: ['Nature'], porteur: ['Porteur']},
+  groupes: {nom: ['Nom'], anim: ['Animateur'], mem: ['Membres'], temps: ['Temps_Conseille'], por: ['Porteur_En_Cours'],
+            prj: ['Projet_En_Cours'], deb: ['Debut_Tour'], aff: ['Affichage'], his: ['Historique']},
+  decisions: {prj: ['Projet'], strat: ['Strategie'], rid: ['ID_Resultat'], ori: ['Origine'], dec: ['Decision'], motif: ['Motif'],
+              aut: ['Auteur'], date: ['Date_Decision'], val: ['Validation'], suite: ['Suite']},
+  rafraichissement: 3000              // en millisecondes
+};
+
+/* ---------- utilitaires ---------- */
+const $ = id => document.getElementById(id), m = $('m');
+const e = s => String(s ?? '').replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
+const norm = s => String(s ?? '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]/g, '');
+const pl = (n, a, b) => n + ' ' + (n > 1 ? b || a + 's' : a);
+const mn = t => Math.floor(t / 60) + ':' + String(Math.floor(t % 60)).padStart(2, '0');
+const col = (raw, c) => { const k = {}; Object.keys(raw).forEach(x => k[norm(x)] = x); for (const x of c) if (k[norm(x)]) return k[norm(x)]; return null; };
+const cols = (raw, o) => Object.fromEntries(Object.entries(o).map(([k, c]) => [k, col(raw, c)]));
+const lst = v => Array.isArray(v) && v[0] === 'L' ? v.slice(1) : [];
+const now = () => Date.now() / 1000;
+const json = (s, d) => { try { return s ? JSON.parse(s) : d; } catch (x) { return d; } };
+const code = s => (String(s).match(/^\s*([\d.]+)/) || [, ''])[1].replace(/\.$/, '');
+const cmp = (a, b) => a.localeCompare(b, 'fr', {numeric: true});
+const store = {get() { try { return localStorage.getItem('atelier-moi'); } catch (x) { return null; } }, set(v) { try { v === null ? localStorage.removeItem('atelier-moi') : localStorage.setItem('atelier-moi', v); } catch (x) {} }};
+let tt; const toast = (t, err) => { const x = $('toast'); x.textContent = t; x.className = err ? 'err' : ''; x.hidden = false; clearTimeout(tt); tt = setTimeout(() => x.hidden = true, err ? 9000 : 3500); };
+const api = grist.docApi, write = a => api.applyUserActions(a);
+
+/* ---------- état ---------- */
+let META = null, STR = [], R = new Map(), O = [], AG = new Map(), G = [], D = new Map(), SU = new Map(), P = [], PM = new Map(), SNAP = null, MEO = null;
+let GC = {}, DC = {}, PB = [];                         // colonnes des tables d'atelier, problèmes de structure
+let byR = new Map(), byP = new Map();                  // liens retenus, par résultat et par projet
+let me = store.get(), v = 'rou', gid = null, doc = '', open = null, pick = null, q = '', adm = false, bad = false, conf = null, rep = null, det = false;
+let spin = 0, rot = 0, tour = {}, t0 = {}, busy = false, stale = false, sigG = '', sigD = '', ready = false, info = null;
+const rk = (s, i) => s + '|' + i, dk = (p, r) => p + '|' + r;
+const ORI = {E: 'Identifiés au séminaire EQDIR', C: 'Proposés en complément par le pilotage', A: 'Ajoutés pendant l’atelier'};
+const OL = {E: 'EQDIR', C: 'Pilotage', A: 'Ajout'}, OI = {eqdir: 'E', pilotage: 'C', ajout: 'A'};
+
+/* ---------- lecture de la structure et des tables ---------- */
+async function loadMeta() {
+  const t = await api.fetchTable('_grist_Tables'), c = await api.fetchTable('_grist_Tables_column'), n = {};
+  t.id.forEach((id, i) => n[id] = t.tableId[i]);
+  const l = c.id.map((id, i) => ({id, t: n[c.parentId[i]], c: c.colId[i], type: String(c.type[i]), vis: c.visibleCol[i], f: !!(c.isFormula[i] && String(c.formula[i] || '').trim())}));
+  META = {l, id: Object.fromEntries(l.map(x => [x.id, x])), of: (t, c) => l.find(x => x.t === t && x.c === c)};
+}
+const target = (t, c) => { const x = META.of(t, c), k = x && x.type.match(/^Ref(?:List)?:(.+)$/); return k ? k[1] : null; };
+async function labels(t, c) { // libellés de la table visée par une colonne Référence
+  const tg = target(t, c); if (!tg) return null;
+  const raw = await api.fetchTable(tg), vis = META.id[META.of(t, c).vis], ks = Object.keys(raw).filter(k => k !== 'id' && k !== 'manualSort' && !k.startsWith('gristHelper'));
+  const lab = vis && raw[vis.c] ? vis.c : ks.find(k => raw[k].some(x => typeof x === 'string' && x.trim()));
+  return new Map(raw.id.map((id, i) => [id, String(lab ? raw[lab][i] ?? '' : id).trim() || '#' + id]));
+}
+async function reader(t, raw, c) { // valeur affichable d'une colonne, référence ou non
+  if (!c) return () => '';
+  let l = null; try { l = await labels(t, c); } catch (x) {}
+  const one = x => typeof x === 'number' && l ? (x ? l.get(x) || '' : '') : x ?? '';
+  return i => { const x = raw[c][i]; return Array.isArray(x) ? lst(x).map(one).join(', ') : String(one(x)).trim(); };
+}
+function refs(x, t, out = []) { // toutes les formes de références renvoyées par Grist
+  if (x === null || x === undefined || x === '' || x === 0) return out;
+  if (Array.isArray(x)) {
+    if (x[0] === 'L') x.slice(1).forEach(y => refs(y, t, out));
+    else if (x[0] === 'R') out.push({t: x[1], id: x[2]});
+    else if (x[0] === 'r') (x[2] || []).forEach(id => out.push({t: x[1], id}));
+  } else if (typeof x === 'number') out.push({t, id: x});
+  else if (typeof x === 'string') x.split(/\n|;/).map(y => y.trim()).filter(Boolean).forEach(y => out.push({txt: y}));
+  return out;
+}
+async function loadRecap() {
+  const ids = (await api.listTables()).filter(t => CONFIG.tablesRecap.test(t));
+  STR = ids.map(id => { const k = id.match(CONFIG.tablesRecap); return {id, ty: k[1].toUpperCase(), y: +k[2], l: `${CONFIG.nomsTypes[k[1].toUpperCase()]} 20${k[2]}-20${k[3]}`}; }).sort((a, b) => cmp(b.ty, a.ty) || b.y - a.y);
+  R = new Map(); O = [];
+  for (const s of STR) {
+    const raw = await api.fetchTable(s.id), c = s.c = cols(raw, CONFIG.recap), ro = await reader(s.id, raw, c.obj), rr = await reader(s.id, raw, c.res), rp = await reader(s.id, raw, c.prio), o = new Map();
+    s.raw = raw; s.miss = Object.keys(CONFIG.recap).filter(k => k !== 'prio' && !c[k]).map(k => CONFIG.recap[k][0]);
+    raw.id.forEach((id, i) => { const t = rr(i); if (!t) return; const ob = ro(i) || 'Sans orientation';
+      if (!o.has(ob)) o.set(ob, {k: s.id + '|' + ob, s, t: ob, r: []});
+      const x = {k: rk(s.id, id), s, id, i, t, c: code(t), o: o.get(ob), at: c.fait ? raw[c.fait][i] === true : false, pr: (rp(i).toUpperCase().match(/P\s*([123])/) || [])[1] || ''};
+      R.set(x.k, x); o.get(ob).r.push(x); });
+    const l = [...o.values()].sort((a, b) => cmp(a.t, b.t)); l.forEach(x => x.r.sort((a, b) => cmp(a.t, b.t))); O.push(...l);
+  }
+}
+async function loadMeo() {
+  const raw = await api.fetchTable(CONFIG.tableMEO), c = cols(raw, CONFIG.meo), rn = await reader(CONFIG.tableMEO, raw, c.nat);
+  if (!c.proj || !c.nat) throw new Error(`colonnes ID_Projet_Action_AV ou Nature introuvables dans ${CONFIG.tableMEO}`);
+  const sc = {}; STR.forEach(s => { const x = META.l.filter(y => y.t === CONFIG.tableMEO && y.type === 'RefList:' + s.id); sc[s.id] = (x.find(y => !y.f) || {}).c || null; });
+  const L = raw.id.map((id, i) => { const n = rn(i); return {id, p: raw[c.proj][i], n: CONFIG.natures.find(y => norm(y) === norm(n)) || '',
+    w: c.porteur ? (Array.isArray(raw[c.porteur][i]) ? lst(raw[c.porteur][i]) : [raw[c.porteur][i]]).filter(x => typeof x === 'number' && x > 0) : [],
+    k: Object.fromEntries(STR.map(s => [s.id, sc[s.id] ? lst(raw[sc[s.id]][i]) : []]))}; });
+  MEO = {c, sc, L, of: p => L.filter(x => x.p === p && x.n), all: p => L.filter(x => x.p === p)};
+}
+async function loadAgents() {
+  AG = new Map(); const pc = META.l.find(x => x.t === CONFIG.tableMEO && norm(x.c) === norm(CONFIG.meo.porteur[0])), tg = GC.mem && target(CONFIG.tableGroupes, GC.mem);
+  if (pc && tg && target(CONFIG.tableMEO, pc.c) === tg) try { AG = await labels(CONFIG.tableMEO, pc.c) || AG; } catch (x) {}
+  if (AG.size) return;
+  for (const [t, c] of [[CONFIG.tableGroupes, GC.anim], [CONFIG.tableGroupes, GC.mem]]) { try { const l = c && await labels(t, c); if (l) { AG = l; break; } } catch (x) {} }
+}
+async function loadG(force) {
+  const raw = await api.fetchTable(CONFIG.tableGroupes), s = JSON.stringify(raw); if (s === sigG && !force) return false; sigG = s;
+  GC = cols(raw, CONFIG.groupes); const g = (k, i) => GC[k] ? raw[GC[k]][i] : null;
+  G = raw.id.map((id, i) => ({id, nom: String(g('nom', i) || '').trim() || 'Groupe ' + (i + 1), anim: g('anim', i) || 0, mem: lst(g('mem', i)), temps: +g('temps', i) || 3, por: g('por', i) || 0, prj: g('prj', i) || 0,
+    deb: +g('deb', i) || 0, aff: g('aff', i) || '', his: json(g('his', i), [])})).sort((a, b) => cmp(a.nom, b.nom));
+  const x = G.find(y => y.aff), sn = x ? x.aff : '';
+  if (sn !== loadG.sn) { loadG.sn = sn; SNAP = json(sn, null); P = SNAP ? SNAP.p.map(p => ({...p, l: new Map(p.l.map(y => [rk(y[0], y[1]), y[2]]))})) : []; PM = new Map(P.map(p => [p.id, p])); }
+  return true;
+}
+async function loadD(force) {
+  const raw = await api.fetchTable(CONFIG.tableDecisions), s = JSON.stringify(raw); if (s === sigD && !force) return false; sigD = s;
+  DC = cols(raw, CONFIG.decisions); D = new Map(); SU = new Map(); const g = (k, i) => DC[k] ? raw[DC[k]][i] : null;
+  raw.id.forEach((id, i) => { const r = rk(g('strat', i), g('rid', i)), p = g('prj', i) || 0;
+    if (!p) { if (g('suite', i)) SU.set(r, {id, t: String(g('suite', i))}); return; }
+    const a = {valide: 'v', retire: 'r', ajoute: 'a'}[norm(g('dec', i))]; if (!a) return; const k = dk(p, r), old = D.get(k), val = norm(g('val', i));
+    D.set(k, {ids: [...(old ? old.ids : []), id], p, r, a, o: OI[norm(g('ori', i))] || 'A', m: String(g('motif', i) || ''), s: val === 'accepte' ? 'ok' : val === 'refuse' ? 'no' : ''}); });
+  return true;
+}
+function checkTables() {
+  PB = []; const t = (id, C, def, ty) => { Object.entries(def).forEach(([k, c]) => { if (!C[k]) PB.push(`${id} : colonne ${c[0]} absente`); else if (ty[k]) { const x = META.of(id, C[k]); if (x && !ty[k].test(x.type)) PB.push(`${id} : la colonne ${C[k]} n’a pas le bon type`); } }); };
+  t(CONFIG.tableGroupes, GC, CONFIG.groupes, {anim: /^Ref:/, mem: /^RefList:/, por: /^Ref:/, prj: new RegExp('^Ref:' + CONFIG.tableProjets + '$'), deb: /^DateTime/, temps: /^(Int|Numeric)/, aff: /^Text/, his: /^Text/});
+  t(CONFIG.tableDecisions, DC, CONFIG.decisions, {prj: new RegExp('^Ref:' + CONFIG.tableProjets + '$'), rid: /^(Int|Numeric)/, strat: /^Text/, date: /^DateTime/});
+  if (!STR.length) PB.push('Aucune table Recap_SDACR_… ou Recap_PE_… trouvée');
+  STR.forEach(s => s.miss.forEach(c => PB.push(`${s.id} : colonne ${c} absente`)));
+}
+
+/* ---------- préparation : photo des projets, des porteurs et des liens de départ ---------- */
+async function buildSnap() {
+  await loadMeta(); await loadRecap(); await loadMeo(); await loadD(true);
+  const T = CONFIG.tableProjets, raw = await api.fetchTable(T), c = cols(raw, CONFIG.projet), rl = await reader(T, raw, c.lab), rn = await reader(T, raw, c.nat), L = new Map(), lab = new Map();
+  const at = MEO.c.porteur && target(CONFIG.tableMEO, MEO.c.porteur) || c.porteur && target(T, c.porteur), ag = target(CONFIG.tableGroupes, GC.mem);
+  if (!at) throw new Error('la colonne Porteur doit être une référence vers la table des agents');
+  if (at !== ag) throw new Error(`les colonnes Animateur et Membres de ${CONFIG.tableGroupes} doivent viser la table ${at}`);
+  let ign = 0;
+  raw.id.forEach((id, i) => { const t = rl(i), x = MEO.of(id); if (t) lab.set(norm(t), id); if (!t) return;
+    // nature : ligne PEPS/AV de Liste_Action_MEO, sinon colonne Nature du projet, sinon code du projet (2026_01_P, 2026_17_A)
+    const k = (t.match(/^\s*\d{4}_\d+_([PA])(?![A-Za-z0-9])/i) || [])[1], n = x.length ? x[0].n : CONFIG.natures.find(y => norm(y) === norm(rn(i))) || (k ? (k.toUpperCase() === 'P' ? 'PEPS' : 'AV') : '');
+    if (!n) { ign++; return; }
+    let w = [...new Set(x.flatMap(y => y.w))];
+    if (!w.length && c.porteur && target(T, c.porteur) === at) w = (Array.isArray(raw[c.porteur][i]) ? lst(raw[c.porteur][i]) : [raw[c.porteur][i]]).filter(y => y > 0);
+    L.set(id, {id, t, n, w, l: new Map()}); });
+  for (const s of STR) for (const [k, o] of [['pilotage', 'C'], ['eqdir', 'E']]) { const cc = s.c[k]; if (!cc) continue; const tg = target(s.id, cc) || T;
+    R.forEach(r => { if (r.s.id !== s.id) return; refs(s.raw[cc][r.i], tg).forEach(f => {
+      let id = f.id; if (f.txt) id = lab.get(norm(f.txt)); else if (f.t === CONFIG.tableMEO) id = (MEO.L.find(y => y.id === f.id) || {}).p;
+      const p = L.get(id); if (p) p.l.set(r.k, o); }); }); }
+  // l'origine déjà enregistrée l'emporte : une nouvelle préparation ne change pas le point de départ
+  D.forEach(d => { const p = L.get(d.p); if (!p) return; if (d.o === 'A') p.l.delete(d.r); else p.l.set(d.r, d.o); });
+  return {d: now(), ign, p: [...L.values()].sort((a, b) => cmp(a.t, b.t)).map(p => ({...p, l: [...p.l].map(([r, o]) => { const i = r.lastIndexOf('|'); return [r.slice(0, i), +r.slice(i + 1), o]; })}))};
+}
+
+/* ---------- calculs ---------- */
+const ori = (p, r) => p.l.get(r) || (D.get(dk(p.id, r)) || {}).o || 'A';
+const linked = (p, r) => { const d = D.get(dk(p.id, r)); if (!d) return p.l.get(r) === 'E'; if (d.s === 'no') return d.a === 'r'; return d.a !== 'r'; };
+function compute() {
+  byR = new Map(); byP = new Map(); const add = new Map(); D.forEach(d => { if (!add.has(d.p)) add.set(d.p, []); add.get(d.p).push(d.r); });
+  P.forEach(p => { p.all = [...new Set([...p.l.keys(), ...(add.get(p.id) || [])])].filter(r => R.has(r)); const on = p.all.filter(r => linked(p, r)); byP.set(p.id, on); on.forEach(r => { if (!byR.has(r)) byR.set(r, []); byR.get(r).push(p); }); });
+}
+const of = r => byR.get(r.k) || [], ofO = o => [...new Set(o.r.flatMap(of))], orph = r => !r.at && !of(r).length;
+const nb = (a, t) => a.filter(p => p.n === t).length, ptodo = p => [...p.l.keys()].filter(r => R.has(r) && !D.has(dk(p.id, r))).length;
+const name = w => AG.get(+w) || 'Agent #' + w, H = () => G.flatMap(g => g.his), passed = id => H().some(h => h.p === id && h.s === 'T');
+const revu = p => passed(p.id) || (p.l.size > 0 && !ptodo(p)), mine = w => P.filter(p => p.w.includes(+w)), left = w => mine(w).filter(p => !passed(p.id) && !G.some(g => g.prj === p.id));
+const turns = w => H().filter(h => h.w === w).length, tps = w => H().filter(h => h.w === w).reduce((s, h) => s + (h.d || 0), 0);
+const elig = g => { const a = g.mem.filter(w => left(w).length); if (!a.length) return a; const l = g.his.length ? g.his[g.his.length - 1].w : 0, b = a.filter(w => w !== l), c = b.length ? b : a, n = Math.min(...c.map(turns)); return c.filter(w => turns(w) === n); };
+const moi = () => +me ? name(me) : '';
+const myG = () => { const w = +me; return me && me !== 'obs' ? G.find(g => g.anim === w) || G.find(g => g.mem.includes(w)) : null; };
+const curG = () => myG() || G.find(g => g.id === gid) || G[0];
+const el = g => Math.max(0, Math.floor(now() - (t0[g.id] || g.deb + 3)));
+const canEdit = p => { const g = myG(); return p.w.includes(+me) || !!(g && g.anim === +me && g.prj === p.id); };
+const os = () => O.filter(o => !doc || o.s.id === doc), rs = () => os().flatMap(o => o.r);
+
+/* ---------- éléments d'affichage ---------- */
+const tag = p => `<span class="tag ${p.n}">${p.n}</span>`, at = r => r.at ? ' <span class="tag at">Atteint</span>' : '', pr = r => r.pr ? `<span class="pr P${r.pr}">P${r.pr}</span>` : '';
+const filt = () => STR.length < 2 ? '' : `<div class="row" role="group" aria-label="Document"><button id="f-" data-doc="" class="${doc ? '' : 'on'}" aria-pressed="${!doc}">Tous</button>${STR.map(s => `<button id="f-${s.id}" data-doc="${s.id}" class="${doc === s.id ? 'on' : ''}" aria-pressed="${doc === s.id}">${e(s.l)}</button>`).join('')}</div>`;
+const TX = {v: 'Validé', r: 'Retiré', a: 'Ajouté'};
+function card(p) {
+  const ed = canEdit(p);
+  const ln = r => { const x = R.get(r), d = D.get(dk(p.id, r)), b = (a, t, c) => `<button id="${a}-${p.id}-${r}" data-a="${a}" data-p="${p.id}" data-r="${e(r)}" class="${c || ''}">${t}</button>`;
+    return `<div class="lk ${d && d.a === 'r' ? 'ret' : ''}"><div><div><span class="t">${e(x.t)}</span>${at(x)}</div><div class="s">${e(x.s.l)}, ${e(x.o.t)}</div></div><div class="row">${d ? `<span class="st ${d.a}">${TX[d.a]}${d.s === 'no' ? ', refusé' : d.s === 'ok' ? ', accepté' : ''}</span>${ed ? b('u', 'Annuler') : ''}` : ed ? b('v', 'Valider', 'pri') + b('r', 'Retirer') : '<span class="st">À confirmer</span>'}</div>${d && d.a === 'r' ? (ed ? `<input id="m-${p.id}-${r}" data-m="${e(dk(p.id, r))}" aria-label="Motif du retrait" placeholder="Motif du retrait (facultatif)" value="${e(d.m)}">` : d.m ? `<div class="s">Motif : ${e(d.m)}</div>` : '') : ''}</div>`; };
+  return `<article class="card"><div class="h">${tag(p)}<h3>${e(p.t)}</h3><span class="s">${pl((byP.get(p.id) || []).length, 'résultat relié', 'résultats reliés')}</span></div>${p.all.length ? '' : '<p class="foot" style="color:var(--red)">Aucun résultat identifié ni proposé pour l’instant.</p>'}
+  ${['E', 'C', 'A'].map(o => { const l = p.all.filter(r => ori(p, r) === o); return l.length ? `<div class="og ${o}">${ORI[o]}</div>${l.map(ln).join('')}` : ''; }).join('')}
+  ${ed ? `<div class="foot"><button id="add-${p.id}" data-pick="${p.id}" aria-expanded="${pick === p.id}">${pick === p.id ? 'Fermer la liste' : 'Ajouter un résultat'}</button>${pick === p.id ? `<div class="pick"><input id="q" type="search" aria-label="Rechercher un résultat" placeholder="Rechercher un résultat ou une orientation" value="${e(q)}"><div class="opts" id="opts">${opts(p)}</div></div>` : ''}</div>` : ''}</article>`;
+}
+function opts(p) {
+  const w = q.split(/\s+/).map(norm).filter(Boolean), l = [...R.values()].filter(r => !p.all.includes(r.k) && w.every(x => norm(r.t + ' ' + r.o.t + ' ' + r.s.l).includes(x)));
+  return l.map(r => `<button data-a="a" data-p="${p.id}" data-r="${e(r.k)}">${e(r.t)}${at(r)}<span class="s" style="display:block">${e(r.s.l)}, ${e(r.o.t)}</span></button>`).join('') || '<p class="s" style="padding:12px;margin:0">Aucun résultat ne correspond.</p>';
+}
+function wheel(g) {
+  const M = g.mem, E = elig(g), n = M.length, c = 170, f = x => x.toFixed(1), pt = (a, r) => f(c + r * Math.sin(a)) + ' ' + f(c - r * Math.cos(a)); if (!n) return '';
+  if (!spin && g.prj && M.includes(g.por)) rot = 360 - (M.indexOf(g.por) + .5) * 360 / n;
+  return `<svg class="wh" viewBox="0 0 340 340" role="img" aria-label="Roulette des porteurs du groupe"><circle cx="170" cy="170" r="160" fill="var(--ink)"/><g id="wg" style="transform:rotate(${rot}deg)">${M.map((w, i) => {
+    const A = 2 * Math.PI / n, a = i * A, on = spin ? left(w).length || g.por === w : g.prj ? g.por === w : E.includes(w), fl = on ? (i % 2 ? '#66584f' : '#a3141f') : 'var(--line)', k = (i + .5) * 360 / n, nm = name(w), t = nm.length > 16 ? nm.slice(0, 15) + '…' : nm;
+    return (n === 1 ? `<circle cx="170" cy="170" r="150" fill="${fl}"/>` : `<path d="M170 170L${pt(a, 150)}A150 150 0 ${A > Math.PI ? 1 : 0} 1 ${pt(a + A, 150)}Z" fill="${fl}" stroke="var(--bg)" stroke-width="3"/>`) + (n < 5 ? `<text transform="rotate(${k} 170 170)" x="170" y="72" fill="${on ? '#fff' : 'var(--ink)'}" style="font-size:14px">${e(t)}</text>` : `<text transform="rotate(${k} 170 170) translate(170 82) rotate(90)" y="4" fill="${on ? '#fff' : 'var(--ink)'}" style="font-size:12px">${e(t)}</text>`);
+  }).join('')}</g><circle cx="170" cy="170" r="22" fill="var(--bg)"/><path d="M152 2h36l-18 34z" fill="var(--bg)" stroke="var(--ink)" stroke-width="3"/></svg>`;
+}
+const notReady = () => `<div class="emp"><h3>L’atelier n’est pas encore ouvert</h3><p>L’administrateur doit composer les groupes et préparer l’atelier dans l’onglet Administration.</p></div>`;
+
+/* ---------- vues ---------- */
+const V = {
+  who() {
+    const w = new Map(); G.forEach(g => [g.anim, ...g.mem].filter(Boolean).forEach(x => { if (!w.has(x)) w.set(x, g); }));
+    return `<h2>Qui êtes-vous ?</h2><p class="s">Choisissez votre nom : le widget affichera votre groupe et vos projets.</p>${G.map(g => { const l = [...w].filter(x => x[1] === g).map(x => x[0]).sort((a, b) => cmp(name(a), name(b))); return l.length ? `<section class="b"><h3>${e(g.nom)}</h3><div class="names">${l.map(x => `<button id="w-${x}" data-me="${x}">${e(name(x))}${g.anim === x ? ' <span class="s">(animateur)</span>' : ''}</button>`).join('')}</div></section>` : ''; }).join('')}
+    <section class="b"><h3>Autre</h3><div class="names"><button id="w-obs" data-me="obs">Écran projeté ou observateur</button></div></section>`;
+  },
+  rou() {
+    const g = curG(); if (!g || !SNAP) return notReady();
+    const an = g.anim === +me, p = !spin && g.prj ? PM.get(g.prj) : null, M = g.mem, L = [...new Set(M.flatMap(left))], rest = L.length, t = p ? ptodo(p) : 0, mi = p && g.por === +me, act = M.filter(w => left(w).length);
+    const ch = myG() ? '' : `<div class="row" role="group" aria-label="Groupe">${G.map(x => `<button id="g-${x.id}" data-g="${x.id}" class="${x === g ? 'on' : ''}" aria-pressed="${x === g}">${e(x.nom)}</button>`).join('')}</div>`;
+    const h2 = spin ? 'La roulette tourne' : p ? (mi ? 'C’est à vous de présenter' : name(g.por) + ' a la parole') : !M.length ? 'Ce groupe est vide' : rest ? (an ? 'À qui le tour ?' : 'En attente du tirage') : 'Le groupe a tout passé en revue';
+    return `<div class="row sp"><div><h2>${e(h2)}</h2><p class="s">${e(g.nom)}, animé par ${g.anim ? e(name(g.anim)) : 'personne pour l’instant'}. ${act.length && !p && !spin ? 'Tour ' + (Math.min(...act.map(turns)) + 1) + '. ' : ''}Reste ${pl(rest, 'projet ou action', 'projets et actions')} après celui-ci.</p></div>${ch}</div>`.replace(p || spin ? '\u0000' : ' après celui-ci', '') + `
+    <div class="rl"><div>${wheel(g)}${an && !g.prj && !spin ? `<button id="go" class="pri go" data-x="go" ${rest ? '' : 'disabled'}>Lancer la roulette</button>` : ''}</div><div id="now">${p ? `${mi || !an ? `<div class="say ${mi ? '' : 'o'}"><p>${mi ? 'C’est à vous' : e(name(g.por)) + ' présente'}</p>${mi ? 'Présentez le projet, échangez avec le groupe, puis enregistrez vos choix.' : 'Écoutez et réagissez. Le porteur enregistre les choix sur son poste.'}</div>` : ''}
+      <div class="row sp" style="margin-bottom:14px"><div><span class="tm" id="tm">0:00</span> <span class="s">sur ${mn(g.temps * 60)}</span></div>${an ? '<button id="sk" data-x="sk">Passer son tour</button>' : ''}</div>${card(p)}${an ? `<button id="nx" class="pri go" data-x="nx" ${t ? 'disabled' : ''}>${t ? 'Encore ' + pl(t, 'résultat') + ' à traiter' : rest ? 'Terminé, relancer la roulette' : 'Terminer'}</button>` : ''}`
+      : `<div class="emp"><h3>${spin ? 'Qui va présenter ?' : rest ? (an ? 'La roulette choisit le porteur, puis un de ses projets' : 'Le porteur et le projet s’afficheront ici') : M.length ? 'Tous les projets du groupe ont été examinés' : 'Aucun membre'}</h3><p>${spin ? '' : rest ? 'Personne ne repasse avant que les autres aient parlé, tant qu’il leur reste des projets.' : M.length ? 'Rendez-vous dans la vue collective.' : 'Composez le groupe dans l’onglet Administration.'}</p></div>`}</div></div>
+    ${M.length ? `<section class="b"><h3>Temps de parole du groupe</h3><table><thead><tr><th>Porteur</th><th class="num">Passés</th><th class="num">Restants</th><th class="num">Temps</th></tr></thead><tbody>${M.map(w => `<tr><td>${p && g.por === w ? '<strong>' + e(name(w)) + '</strong>' : e(name(w))}</td><td class="num">${mine(w).filter(x => passed(x.id)).length}</td><td class="num">${mine(w).filter(x => !passed(x.id)).length}</td><td class="num">${mn(tps(w))}</td></tr>`).join('')}</tbody></table></section>` : ''}`;
+  },
+  moi() {
+    if (!SNAP) return notReady(); if (me === 'obs') return '<div class="emp"><h3>Vous êtes en mode observateur</h3><p>Changez de nom en haut à droite pour voir vos projets.</p></div>';
+    const l = mine(me), t = l.reduce((s, p) => s + ptodo(p), 0);
+    return `<h2>${l.length ? pl(l.length, 'projet ou action', 'projets et actions') + ' à votre nom' : 'Aucun projet ni action à votre nom'}</h2><p class="s">Validez chaque résultat identifié ou proposé, retirez ceux qui ne conviennent pas, ajoutez ceux qui manquent.</p>${l.map(card).join('')}${l.length ? `<div class="end">${t ? 'Il reste ' + pl(t, 'résultat') + ' à traiter.' : 'Tous vos résultats sont traités.'}</div>` : ''}`;
+  },
+  mur() {
+    if (!SNAP) return notReady(); const r = rs(), z = r.filter(orph).length, a = [...new Set(r.flatMap(of))], ra = r.filter(x => x.at).length;
+    return `<div class="row sp"><h2>${z ? pl(z, 'résultat') + ' à atteindre sans projet ni action' : 'Aucun résultat à atteindre n’est sans projet ni action'}</h2>${filt()}</div>
+    <div class="kp"><div><b>${nb(a, 'PEPS')}</b>projets PEPS reliés</div><div><b>${nb(a, 'AV')}</b>actions AV reliées</div><div><b style="color:var(--ok)">${ra}/${r.length}</b>résultats déjà atteints</div><div><b class="${z ? 'z' : ''}">${z}</b>résultats sans lien</div><div><b>${P.filter(revu).length}/${P.length}</b>projets et actions passés en revue</div></div>
+    <p class="s leg" style="margin-bottom:14px"><i style="margin-left:0"></i>projet PEPS<i class="AV"></i>action AV. Case verte : atteint selon la direction. Case rouge : sans projet ni action. Touchez une case pour voir le détail.</p>
+    ${os().map(o => { const l = ofO(o), x = o.r.find(y => y.k === open), k = o.r.filter(y => y.at).length; return `<div class="or"><div><div class="n">${l.length}</div><h3>${e(o.t)}</h3><p class="s">${pl(nb(l, 'PEPS'), 'projet')}, ${pl(nb(l, 'AV'), 'action')}<br>${k} sur ${pl(o.r.length, 'résultat')} atteint${k > 1 ? 's' : ''}<br>${e(o.s.l)}</p></div><div class="cells">${o.r.map(y => { const u = of(y); return `<button id="c-${y.k}" class="c ${y.at ? 'at' : u.length ? '' : 'z'}" data-open="${e(y.k)}" aria-expanded="${open === y.k}" title="${e(y.t)}"><span>${at(y)}${pr(y)}${e(y.t)}</span><span class="q"><b>${u.length}</b>${u.map(p => `<i class="${p.n}"></i>`).join('')}</span></button>`; }).join('')}${x ? `<div class="det"><strong>${e(x.t)}</strong>${x.at ? '<p>Déclaré atteint par la direction.</p>' : ''}${of(x).length ? `<ul>${of(x).map(p => `<li>${tag(p)} ${e(p.t)} <span class="s">${e(p.w.map(name).join(', '))}</span></li>`).join('')}</ul>` : '<p>Aucun projet ni action relié.</p>'}</div>` : ''}</div></div>`; }).join('')}
+    <p class="s">Un projet relié à plusieurs résultats d’une même orientation compte une seule fois dans son total. Les résultats du séminaire EQDIR comptent tant qu’ils ne sont pas retirés, ceux du pilotage dès qu’ils sont validés.</p>`;
+  },
+  fin() {
+    if (!SNAP) return notReady(); const z = rs().filter(orph).sort((a, b) => (a.pr || '9').localeCompare(b.pr || '9')), za = rs().filter(r => r.at), np = P.filter(p => !(byP.get(p.id) || []).length), ns = P.filter(p => !revu(p)).length, e0 = r => P.some(p => p.l.get(r.k) === 'E');
+    return `<div class="row sp"><h2>Restitution de l’atelier</h2><div class="row">${filt()}<button id="cp" data-x="cp" class="pri">Copier la synthèse</button></div></div>${ns ? `<p class="s" style="margin-top:10px">Provisoire : ${pl(ns, 'projet ou action reste', 'projets et actions restent')} à passer en revue.</p>` : ''}
+    <section class="b"><h3>Projets et actions reliés par orientation</h3><table><thead><tr><th>Orientation</th><th class="num">PEPS</th><th class="num">AV</th><th class="num">Total</th><th class="num">EQDIR</th><th class="num">Atteints</th><th class="num">Sans lien</th></tr></thead><tbody>${os().map(o => { const l = ofO(o), b = P.filter(p => o.r.some(r => p.l.get(r.k) === 'E')).length, n = o.r.filter(orph).length; return `<tr><td>${e(o.t)}<div class="s">${e(o.s.l)}</div></td><td class="num">${nb(l, 'PEPS')}</td><td class="num">${nb(l, 'AV')}</td><td class="num"><strong>${l.length}</strong></td><td class="num">${b}</td><td class="num">${o.r.filter(r => r.at).length}/${o.r.length}</td><td class="num ${n ? 'z' : ''}">${n}/${o.r.length}</td></tr>`; }).join('')}</tbody></table><p class="s" style="margin-top:8px">Colonne EQDIR : total issu du séminaire, avant l’atelier. Un résultat déjà atteint n’est jamais compté comme sans lien.</p></section>
+    <section class="b"><h3>Ce que l’atelier a changé</h3><table><thead><tr><th>Origine des liens</th><th class="num">Retenus</th><th class="num">Retirés</th><th class="num">À traiter</th></tr></thead><tbody>${['E', 'C', 'A'].map(o => { const L = P.flatMap(p => p.all.filter(r => ori(p, r) === o && (!doc || R.get(r).s.id === doc)).map(r => ({d: D.has(dk(p.id, r)), on: linked(p, r)}))), a = L.filter(x => x.d); return `<tr><td>${ORI[o]}</td><td class="num">${a.filter(x => x.on).length}</td><td class="num">${a.filter(x => !x.on).length}</td><td class="num">${o === 'A' ? '' : L.length - a.length}</td></tr>`; }).join('')}</tbody></table></section>
+    <section class="b"><h3>Résultats sans projet ni action (${z.length})</h3>${z.length ? `<table class="stack"><thead><tr><th>Résultat attendu</th><th>Origine</th><th>Suite à donner</th></tr></thead><tbody>${z.map(r => { const s = SU.get(r.k); return `<tr><td>${pr(r)}${e(r.t)}<div class="s">${e(r.s.l)}, ${e(r.o.t)}</div></td><td>${e0(r) ? 'Depuis l’atelier' : 'Déjà sans lien'}</td><td><select id="s-${r.k}" data-s="${e(r.k)}" aria-label="Suite à donner">${['À décider', 'Rattacher un projet existant', 'Créer un projet ou une action', 'Reporter', 'Laisser sans projet'].map(t => `<option ${s && s.t === t ? 'selected' : ''}>${t}</option>`).join('')}</select></td></tr>`; }).join('')}</tbody></table>` : '<p>Aucun.</p>'}</section>
+    <section class="b"><h3>Résultats déjà atteints selon la direction (${za.length})</h3>${za.length ? `<table><tbody>${za.map(r => `<tr><td>${e(r.t)}<div class="s">${e(r.o.t)}</div></td><td class="num">${of(r).length ? pl(of(r).length, 'projet ou action', 'projets et actions') : 'Aucun projet ni action'}</td></tr>`).join('')}</tbody></table>` : '<p>Aucun.</p>'}</section>
+    <section class="b"><h3>Projets et actions reliés à aucun résultat (${np.length})</h3>${np.length ? `<table><tbody>${np.map(p => `<tr><td>${tag(p)} ${e(p.t)}</td><td>${e(p.w.map(name).join(', ') || 'Sans porteur')}</td></tr>`).join('')}</tbody></table>` : '<p>Aucun.</p>'}</section>`;
+  },
+  adm() {
+    const Q = [...D.entries()].filter(([, d]) => d.a !== 'v' && PM.has(d.p) && R.has(d.r)), w = Q.filter(([, d]) => !d.s).length;
+    const lock = adm ? `<div class="demo row sp lock"><span>Modification déverrouillée. Elle se reverrouille quand vous quittez cet onglet.${CONFIG.motDePasse === 'a-changer' ? '<br><strong>Pensez à remplacer le mot de passe d’origine en tête du code du widget.</strong>' : ''}</span><button id="lk" data-x="lk">Verrouiller</button></div>`
+      : `<form class="demo row sp lock" id="pf"><span><strong>Lecture seule.</strong> Saisissez le mot de passe pour modifier.${bad ? '<br><span class="st r" role="alert">Mot de passe incorrect.</span>' : ''}</span><span class="row"><input id="pw" type="password" autocomplete="off" aria-label="Mot de passe" placeholder="Mot de passe"><button class="pri" id="ul">Déverrouiller</button></span></form>`;
+    const cf = (k, txt, yes) => `<strong>${txt}</strong><button id="y-${k}" class="pri" data-yes="${k}">${yes}</button><button id="no-${k}" data-x="non">Annuler</button>`;
+    const por = [...new Set([...P.flatMap(p => p.w), ...G.flatMap(g => g.mem)])].sort((a, b) => cmp(name(a), name(b))), agl = [...AG].sort((a, b) => cmp(a[1], b[1])), sp0 = P.filter(p => !p.w.length);
+    return lock + `<section><h2>Préparation</h2><p class="s">${SNAP ? `Atelier préparé le ${new Date(SNAP.d * 1000).toLocaleString('fr-FR', {dateStyle: 'short', timeStyle: 'short'})} : ${pl(P.length, 'projet ou action', 'projets et actions')}. ${SNAP.ign ? pl(SNAP.ign, 'ligne ignorée', 'lignes ignorées') + ' car ni PEPS ni AV. ' : ''}Préparez à nouveau si un projet ou un porteur change.` : 'La préparation relève les projets PEPS et AV, leurs porteurs et les liens de départ. Elle n’écrit que dans ' + CONFIG.tableGroupes + '.'}</p>
+      <div class="row" style="margin-top:12px">${G.length ? `<button id="prep" class="${SNAP ? '' : 'pri'}" data-x="prep">${SNAP ? 'Préparer à nouveau' : 'Préparer l’atelier'}</button>` : ''}<button id="ng" data-x="ng">Ajouter un groupe</button></div>${sp0.length ? `<details style="margin-top:10px"><summary style="cursor:pointer;padding:8px 0;color:var(--red)">${pl(sp0.length, 'projet ou action', 'projets et actions')} sans porteur : hors roulette</summary><ul>${sp0.map(p => `<li>${e(p.t)}</li>`).join('')}</ul></details>` : ''}</section>
+    <section class="b"><h3>Composition des groupes</h3>${G.length ? `<div class="row" style="margin-top:12px;align-items:end">${G.map(g => `<label class="s">Animateur, ${e(g.nom)}<br><select id="an-${g.id}" data-an="${g.id}"><option value="0">Choisir</option>${agl.map(([id, n]) => `<option value="${id}" ${g.anim === id ? 'selected' : ''}>${e(n)}</option>`).join('')}</select></label>`).join('')}<label class="s">Temps conseillé par projet<br><select id="dur">${[2, 3, 5, 7, 10].map(x => `<option value="${x}" ${G[0].temps === x ? 'selected' : ''}>${x} minutes</option>`).join('')}</select></label></div>
+      ${por.length ? `<table><thead><tr><th>Porteur</th><th class="num">Projets et actions</th><th class="num">Groupe</th></tr></thead><tbody>${por.map(x => `<tr><td><label for="gr-${x}">${e(name(x))}</label></td><td class="num">${mine(x).length}</td><td class="num"><select id="gr-${x}" data-gr="${x}" ${G.some(g => g.prj && g.por === x) ? 'disabled title="Ce porteur a la parole"' : ''}><option value="0">Absent</option>${G.map(g => `<option value="${g.id}" ${g.mem.includes(x) ? 'selected' : ''}>${e(g.nom)}</option>`).join('')}</select></td></tr>`).join('')}</tbody></table><p class="s" style="margin-top:8px">${G.map(g => `${e(g.nom)} : ${pl(g.mem.length, 'porteur')}, ${pl(new Set(g.mem.flatMap(x => mine(x).map(p => p.id))).size, 'projet ou action', 'projets et actions')}`).join('. ')}.</p>` : '<p class="s" style="margin-top:10px">Les porteurs s’afficheront après la préparation.</p>'}` : '<p style="margin-top:8px">Ajoutez un premier groupe.</p>'}</section>
+    <section class="b"><div class="row sp"><h3>${w ? pl(w, 'changement') + ' à valider' : 'Aucun changement en attente'}</h3><button id="all" data-x="all" class="pri" ${w ? '' : 'disabled'}>Tout accepter</button></div><p class="s">Refuser un retrait maintient le lien, refuser un ajout l’annule.</p>
+      ${Q.length ? `<table class="stack"><thead><tr><th>Demande</th><th>Projet ou action</th><th>Résultat attendu</th><th>Décision</th></tr></thead><tbody>${Q.map(([id, d]) => { const p = PM.get(d.p), o = ori(p, d.r); return `<tr><td><span class="st ${d.a}">${d.a === 'a' ? 'Ajout' : 'Retrait'}</span></td><td>${tag(p)} ${e(p.t)}<div class="s">${e(p.w.map(name).join(', '))}</div></td><td>${e(R.get(d.r).t)}${d.a === 'r' ? `<div class="s">${o === 'E' ? 'Issu du séminaire EQDIR' : 'Proposé par le pilotage'}</div>` : ''}${d.m ? `<div class="s">Motif : ${e(d.m)}</div>` : ''}</td><td><div class="row">${['ok', 'no'].map(s => `<button id="${s}-${id}" data-d="${e(id)}" data-st="${s}" class="${d.s === s ? 'on' : ''}" aria-pressed="${d.s === s}">${s === 'ok' ? (d.s === s ? 'Accepté' : 'Accepter') : d.s === s ? 'Refusé' : 'Refuser'}</button>`).join('')}</div></td></tr>`; }).join('')}</tbody></table>` : ''}</section>
+    ${adm && SNAP ? majView(w, cf) : ''}
+    ${adm && G.length ? `<section class="b"><h3>Remise à zéro</h3><p class="s">Utile après un essai : efface les choix, les tours et les temps de parole. Les groupes et vos autres tables ne changent pas. Il faudra ensuite préparer l’atelier à nouveau.</p><div class="row" style="margin-top:12px">${conf === 'raz' ? cf('raz', `Effacer ${pl(D.size, 'choix', 'choix')} et tous les tours ?`, 'Oui, effacer') : '<button id="raz" data-x="raz">Remettre l’atelier à zéro</button>'}</div></section>` : ''}`;
+  }
+};
+
+/* ---------- mise à jour finale : liens écrits dans Liste_Action_MEO, tables Recap recalculées ---------- */
+function inRecap(p, r) { const c = r.s.c.eqdir; if (!c) return false; const tg = target(r.s.id, c) || CONFIG.tableProjets;
+  return refs(r.s.raw[c][r.i], tg).some(f => f.txt ? norm(f.txt) === norm(p.t) : f.t === CONFIG.tableMEO ? MEO.all(p.id).some(l => l.id === f.id) : f.id === p.id); }
+function ecart() {
+  const a = [], x = [], ko = []; if (!MEO) return {a, x, ko};
+  D.forEach(d => { const p = PM.get(d.p), r = R.get(d.r); if (!p || !r) return; const on = linked(p, d.r), L = MEO.of(p.id), was = L.filter(l => l.k[r.s.id].includes(r.id)), oth = MEO.all(p.id).filter(l => !l.n && l.k[r.s.id].includes(r.id));
+    if (on && !was.length && !oth.length && !inRecap(p, r)) (MEO.sc[r.s.id] && L.length ? a : ko).push({p, r, on, l: L.slice(0, 1)});
+    if (!on && was.length) x.push({p, r, on, l: was});
+    if (!on && (oth.length || (!was.length && !MEO.sc[r.s.id] && p.l.get(d.r) === 'E'))) ko.push({p, r, on}); });
+  return {a, x, ko};
+}
+function majView(w, cf) {
+  if (!MEO) return '<section class="b"><h3>Fin de réunion</h3><p>Lecture des liens actuels…</p></section>';
+  const {a, x, ko} = ecart(), N = a.length + x.length, ns = P.filter(p => !revu(p)).length, li = l => `<table><tbody>${l.map(([c, t, y]) => `<tr><td><span class="st ${c}">${t}</span></td><td>${e(y.p.t)}</td><td>${e(y.r.t)}</td></tr>`).join('')}</tbody></table>`;
+  return `<section class="b"><h3>Fin de réunion : mettre à jour les tables Recap</h3>${rep ? `<p class="st ${rep.ko.length ? 'r' : 'v'}" style="margin-top:8px">${e(rep.t)}</p>${rep.ko.length ? `<ul>${rep.ko.map(t => `<li>${e(t)}</li>`).join('')}</ul>` : ''}` : ''}
+  ${N ? `<table><thead><tr><th>Table</th><th class="num">Liens à ajouter</th><th class="num">Liens à retirer</th></tr></thead><tbody>${STR.map(s => `<tr><td>${s.id}</td><td class="num">${a.filter(l => l.r.s === s).length}</td><td class="num">${x.filter(l => l.r.s === s).length}</td></tr>`).join('')}</tbody></table><details id="dt" ${det ? 'open' : ''} style="margin-top:10px"><summary style="cursor:pointer;padding:10px 0">Voir le détail</summary>${li([...a.map(y => ['a', 'Ajouter', y]), ...x.map(y => ['r', 'Retirer', y])])}</details>` : '<p style="margin-top:8px">Aucun lien à mettre à jour.</p>'}
+  ${ko.length ? `<p style="margin-top:10px;color:var(--red)">${pl(ko.length, 'lien ne pourra pas être mis à jour', 'liens ne pourront pas être mis à jour')} par le widget :</p>${li(ko.map(y => ['r', y.on ? 'À ajouter' : 'À retirer', y]))}` : ''}
+  ${w ? `<p style="margin-top:10px;color:var(--red)">Acceptez ou refusez d’abord ${w > 1 ? 'les ' + w + ' changements' : 'le changement'} en attente.</p>` : ns && N ? `<p class="s" style="margin-top:10px">${pl(ns, 'projet ou action n’a pas été passé', 'projets et actions n’ont pas été passés')} en revue : les liens non traités restent inchangés.</p>` : ''}
+  <div class="row" style="margin-top:14px">${conf === 'maj' && N && !w ? cf('maj', `Confirmer la mise à jour de ${pl(N, 'lien')} ?`, 'Oui, mettre à jour') : `<button id="maj" class="pri" data-x="maj" ${N && !w ? '' : 'disabled'}>Mettre à jour les tables Recap</button>`}</div></section>`;
+}
+async function doMaj() {
+  await loadMeta(); await loadRecap(); await loadMeo(); await loadD(true); compute();
+  if ([...D.values()].some(d => d.a !== 'v' && !d.s && PM.has(d.p) && R.has(d.r))) throw new Error('un changement vient d’être saisi et attend votre décision');
+  const {a, x} = ecart(), F = new Map(), set = (l, s) => { const k = l.id + '|' + s; if (!F.has(k)) F.set(k, {l, s, v: new Set(l.k[s])}); return F.get(k).v; };
+  a.forEach(y => set(y.l[0], y.r.s.id).add(y.r.id)); x.forEach(y => y.l.forEach(l => set(l, y.r.s.id).delete(y.r.id)));
+  if (F.size) await write([...F.values()].map(f => ['UpdateRecord', CONFIG.tableMEO, f.l.id, {[MEO.sc[f.s]]: f.v.size ? ['L', ...f.v] : null}]));
+  // contrôle : les tables Recap reflètent-elles bien les changements ?
+  await loadMeo(); await loadRecap(); const ko = [];
+  [...a, ...x].forEach(y => { const r = R.get(y.r.k); if (r && inRecap(y.p, r) !== y.on) ko.push(`${y.p.t} / ${r.t}`); });
+  compute(); rep = {t: `Mise à jour faite à ${new Date().toLocaleTimeString('fr-FR', {hour: '2-digit', minute: '2-digit'})} : ${pl(a.length, 'lien ajouté', 'liens ajoutés')}, ${pl(x.length, 'lien retiré', 'liens retirés')}.${ko.length ? ' Les tables Recap n’affichent pas encore ces liens :' : ' Tables Recap contrôlées.'}`, ko};
+}
+
+/* ---------- rendu ---------- */
+function draw() {
+  stale = false; const a = document.activeElement, id = a && a.id, ty = a && a.tagName === 'INPUT' ? {v: a.value, s: a.selectionStart} : null, own = !!(ty && m.contains(a));
+  $('id').innerHTML = me && ready ? `<span>${me === 'obs' ? 'Observateur' : e(name(me))}</span><button class="who" id="chg" data-x="chg">Changer</button>` : '';
+  const admin = v === 'adm', ban = PB.length ? `<div class="ban"><strong>À corriger dans Grist :</strong><ul>${PB.map(x => `<li>${e(x)}</li>`).join('')}</ul></div>` : '';
+  m.innerHTML = ban + (!me && !admin && ready && G.length ? V.who() : V[v]());
+  if (admin && !adm) m.querySelectorAll('button,select').forEach(x => { if (!x.closest('.lock')) x.disabled = true; });
+  document.querySelectorAll('nav button').forEach(b => b.dataset.v === v ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current'));
+  const n = id && $(id); if (n) { if (own && n.tagName === 'INPUT') { n.value = ty.v; } n.focus({preventScroll: true}); if (own && n.setSelectionRange) try { n.setSelectionRange(ty.s, ty.s); } catch (x) {} } tick();
+}
+let down = false; document.addEventListener('pointerdown', () => down = true, true); ['pointerup', 'pointercancel'].forEach(n => document.addEventListener(n, () => { down = false; if (stale) setTimeout(() => { if (stale && !busy) softDraw(); }, 150); }, true));
+const softDraw = () => { const a = document.activeElement; if (spin || down || (a && a.tagName === 'SELECT' && m.contains(a))) stale = true; else draw(); };
+const tick = () => { const t = $('tm'), g = curG(); if (t && g) { const x = el(g); t.textContent = mn(x); t.classList.toggle('z', x > g.temps * 60); } };
+function watch(first) { // nouveau tirage : la roulette tourne sur tous les postes du groupe
+  const c = curG(); let go = false;
+  G.forEach(g => { const k = g.prj ? g.prj + '@' + g.deb : ''; if (tour[g.id] !== k) { if (!first && k) { t0[g.id] = now() + 2.7; if (g === c && v === 'rou' && me) go = true; } else delete t0[g.id]; tour[g.id] = k; } });
+  if (!go || !c.mem.includes(c.por)) return false;
+  const from = rot % 360, aim = 360 - (c.mem.indexOf(c.por) + .5) * 360 / c.mem.length; pick = null;
+  if (matchMedia('(prefers-reduced-motion:reduce)').matches) { rot = aim; return false; }
+  clearTimeout(spin); rot = from; spin = 1; draw(); rot = 1800 + aim; const x = $('wg'); if (x) { x.getBoundingClientRect(); x.style.transform = `rotate(${rot}deg)`; }
+  spin = setTimeout(() => { spin = 0; draw(); const n = $('now'); if (n && innerWidth < 761) n.scrollIntoView(); }, 2700); return true;
+}
+let polling = false;
+async function poll(g = true, d = true) {
+  if (!ready || polling || busy) return; polling = true;
+  try { const a = g && await loadG(), b = d && await loadD(); if (a || b) { compute(); if (!(a && watch(false))) softDraw(); } } catch (x) {} finally { polling = false; }
+}
+async function act(f, msg) { // toute écriture passe par ici
+  if (busy) return; busy = true;
+  try { while (polling) await new Promise(r => setTimeout(r, 30)); await f(); const a = await loadG(); await loadD(); compute(); busy = false; if (!(a && watch(false))) draw(); if (msg) toast(msg); }
+  catch (x) { busy = false; toast('Échec : ' + (x.message || x), true); draw(); }
+}
+
+/* ---------- actions ---------- */
+const upG = (g, f) => ['UpdateRecord', CONFIG.tableGroupes, g.id, Object.fromEntries(Object.entries(f).map(([k, x]) => [GC[k], x]))];
+const rec = f => Object.fromEntries(Object.entries(f).filter(([k]) => DC[k]).map(([k, x]) => [DC[k], x]));
+const split = r => { const i = r.lastIndexOf('|'); return {strat: r.slice(0, i), rid: +r.slice(i + 1)}; };
+async function decide(p, r, a) {
+  await loadD(); const d = D.get(dk(p.id, r)), T = CONFIG.tableDecisions;
+  if (a === 'u') { if (d) await write(d.ids.map(i => ['RemoveRecord', T, i])); return; }
+  const f = rec({prj: p.id, ...split(r), ori: OL[ori(p, r)], dec: TX[a], aut: moi(), date: now(), val: null});
+  await write(d ? [['UpdateRecord', T, d.ids[d.ids.length - 1], f]] : [['AddRecord', T, null, f]]);
+}
+async function draft(issue) { // clôt le tour en cours (T terminé, P passé) puis tire le suivant ; issue vide : premier tirage
+  await loadG(); const g = myG(); if (!g || g.anim !== +me) throw new Error('seul l’animateur lance la roulette');
+  if (!issue && g.prj) return; const f = {};
+  if (issue && g.prj) { g.his = [...g.his, {w: g.por, p: g.prj, s: issue, d: Math.min(el(g), 3600)}]; f.his = JSON.stringify(g.his); g.prj = 0; g.por = 0; }
+  const E = elig(g); f.por = 0; f.prj = 0; f.deb = null;
+  if (E.length && issue !== 'P') { const w = E[Math.floor(Math.random() * E.length)], L = left(w); f.por = w; f.prj = L[Math.floor(Math.random() * L.length)].id; f.deb = Math.round(now()); }
+  await write([upG(g, f)]);
+}
+const yes = {
+  maj: () => act(doMaj),
+  raz: () => act(async () => { const raw = await api.fetchTable(CONFIG.tableDecisions); const a = G.map(g => upG(g, {his: '', por: 0, prj: 0, deb: null, aff: ''})); if (raw.id.length) a.push(['BulkRemoveRecord', CONFIG.tableDecisions, raw.id]); await write(a); rep = null; }, 'Atelier remis à zéro. Préparez-le à nouveau avant la réunion.')
+};
+document.addEventListener('click', ev => {
+  const b = ev.target.closest('button'); if (!b || b.disabled || !ready) return; const d = b.dataset;
+  if (d.v) { if (d.v !== v) { adm = bad = false; conf = null; } v = d.v; pick = null; clearTimeout(spin); spin = 0; return draw(); }
+  if (busy) return;
+  if (d.me) { me = d.me; store.set(me); v = 'rou'; return draw(); }
+  if (d.doc !== undefined) { doc = d.doc; open = null; return draw(); }
+  if (d.a) { const p = PM.get(+d.p); if (d.a === 'a') { pick = null; q = ''; } return void act(() => decide(p, d.r, d.a)); }
+  if (d.pick) { pick = pick === +d.pick ? null : +d.pick; q = ''; draw(); if (pick !== null) $('q').focus(); return; }
+  if (d.open) { open = open === d.open ? null : d.open; return draw(); }
+  if (d.g) { gid = +d.g; rot = 0; return draw(); }
+  if (d.yes) { conf = null; return void yes[d.yes](); }
+  if (d.d) { const x = D.get(d.d); return void act(() => write(x.ids.map(i => ['UpdateRecord', CONFIG.tableDecisions, i, rec({val: x.s === d.st ? null : d.st === 'ok' ? 'Accepté' : 'Refusé'})]))); }
+  const X = {
+    chg() { me = null; store.set(null); v = 'rou'; draw(); }, lk() { adm = false; conf = null; draw(); }, maj() { conf = 'maj'; draw(); }, raz() { conf = 'raz'; draw(); }, non() { conf = null; draw(); },
+    go: () => act(() => draft('')), nx: () => act(() => draft('T')), sk: () => act(() => draft('P'), 'Tour passé. Relancez la roulette.'),
+    ng: () => act(() => write([['AddRecord', CONFIG.tableGroupes, null, {[GC.nom]: 'Groupe ' + (G.length + 1), [GC.temps]: 3}]])),
+    prep: () => act(async () => { const s = await buildSnap(), f = [...G].sort((a, b) => a.id - b.id); await write(f.map((g, i) => upG(g, {aff: i ? '' : JSON.stringify(s)}))); await loadAgents(); }, 'Atelier préparé.'),
+    all: () => act(() => write([...D.values()].filter(x => x.a !== 'v' && !x.s).flatMap(x => x.ids.map(i => ['UpdateRecord', CONFIG.tableDecisions, i, rec({val: 'Accepté'})])))),
+    cp() { const t = os().map(o => { const l = ofO(o); return `${o.t} (${o.s.l}) : ${l.length} au total, ${nb(l, 'PEPS')} PEPS et ${nb(l, 'AV')} AV, ${o.r.filter(r => r.at).length}/${o.r.length} résultats atteints` + o.r.filter(orph).map(r => `\n  - Sans projet ni action : ${r.t} [${SU.has(r.k) ? SU.get(r.k).t : 'À décider'}]`).join(''); }).join('\n');
+      const old = () => { const a = document.createElement('textarea'); a.value = t; document.body.append(a); a.select(); const ok = document.execCommand('copy'); a.remove(); toast(ok ? 'Synthèse copiée.' : 'La copie a été refusée par le navigateur.', !ok); };
+      navigator.clipboard ? navigator.clipboard.writeText(t).then(() => toast('Synthèse copiée.'), old) : old(); }
+  };
+  if (X[d.x]) X[d.x]();
+});
+document.addEventListener('submit', ev => { ev.preventDefault(); if (ev.target.id !== 'pf') return; adm = $('pw').value === CONFIG.motDePasse; bad = !adm; $('pw').value = ''; draw(); if (bad) $('pw').focus(); else loadRecap().then(loadMeo).then(() => { compute(); if (v === 'adm') softDraw(); }, x => toast('Lecture impossible : ' + (x.message || x), true)); });
+document.addEventListener('change', ev => {
+  const t = ev.target, d = t.dataset; if (t.tagName === 'SELECT') t.blur();
+  if (d.s) { const s = SU.get(d.s), T = CONFIG.tableDecisions, x = t.value; return void act(() => write([s ? ['UpdateRecord', T, s.id, rec({suite: x, aut: moi(), date: now()})] : ['AddRecord', T, null, rec({...split(d.s), suite: x, aut: moi(), date: now()})]])); }
+  if (d.m) { const x = D.get(d.m), tx = t.value.trim(); if (x && tx !== x.m) { x.m = tx; write(x.ids.map(i => ['UpdateRecord', CONFIG.tableDecisions, i, rec({motif: tx})])).catch(y => toast('Échec : ' + (y.message || y), true)); } return; }
+  if (!adm) return;
+  if (d.an) return void act(() => write([upG(G.find(g => g.id === +d.an), {anim: +t.value})]));
+  if (t.id === 'dur') return void act(() => write(G.map(g => upG(g, {temps: +t.value}))));
+  if (d.gr) { const w = +d.gr, to = +t.value; act(() => write(G.filter(g => g.mem.includes(w) !== (g.id === to)).map(g => { const l = g.id === to ? [...g.mem, w] : g.mem.filter(x => x !== w); return upG(g, {mem: l.length ? ['L', ...l] : null}); }))); }
+});
+document.addEventListener('input', ev => { if (ev.target.id === 'q') { q = ev.target.value; $('opts').innerHTML = opts(PM.get(pick)); } });
+document.addEventListener('toggle', ev => { if (ev.target.id === 'dt') det = ev.target.open; }, true);
+document.addEventListener('focusout', () => { if (stale) setTimeout(() => { if (stale && !busy) softDraw(); }, 150); });
+
+/* ---------- démarrage ---------- */
+grist.ready({requiredAccess: 'full'});
+(async () => {
+  try {
+    const l = await api.listTables(), miss = [CONFIG.tableGroupes, CONFIG.tableDecisions].filter(t => !l.includes(t));
+    if (miss.length) { m.innerHTML = `<div class="ban"><strong>Table introuvable dans ce document :</strong> ${miss.map(e).join(', ')}. Créez-la puis rechargez la page.</div>`; return; }
+    await loadMeta(); await loadG(true); await loadD(true); await loadRecap(); await loadAgents(); checkTables(); compute(); watch(true);
+    if (me && me !== 'obs' && !AG.has(+me)) me = null; ready = true; draw();
+    setInterval(tick, 1000); (function loop() { setTimeout(async () => { if (!document.hidden) await poll(); loop(); }, CONFIG.rafraichissement * (.85 + Math.random() * .3)); })();
+    let t; grist.onRecords(() => { clearTimeout(t); t = setTimeout(() => poll(), 100); });  // immédiat si le widget est rattaché à Atelier_Groupes
+  } catch (x) { m.innerHTML = `<div class="ban"><strong>Lecture impossible :</strong> ${e(x.message || x)}. Vérifiez que le widget a l’accès complet au document.</div>`; }
+})();
+
+</script>
+</body>
+</html>
