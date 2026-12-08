@@ -73,12 +73,20 @@ body{font-size:15px}.ban{border:1px solid var(--red);background:var(--redz);bord
 header button.who{background:#84101a;border-color:#fff;color:#fff}
 .names{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:8px;margin-top:10px}.names button{text-align:left}
 .c>span:first-child{display:-webkit-box;-webkit-line-clamp:6;-webkit-box-orient:vertical;overflow:hidden}
+:root{--or:#b45a00}section.b{overflow-x:auto;padding:2px}.tag.HR{background:#b45a00}.c i.HR,.leg i.HR{background:#e88a1a}.c.o{background:#fff1de;border:2px solid #e88a1a}.c.o b{color:var(--or)}.card.hr{border-color:#e88a1a}.kp{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
+.tag{background:#1f5a9e}.tag.AV{background:#b9dcf5;color:#12304d}.tag.at{background:#22663f}.rd{color:var(--red)}
+.sub{display:flex;flex-wrap:wrap;gap:4px;border-bottom:3px solid var(--bar);margin-bottom:22px}.sub button{border:0;border-radius:6px 6px 0 0;background:var(--zone)}.sub .cur{background:var(--bar);color:#fff;font-weight:700}
+.lgd{display:flex;flex-wrap:wrap;gap:6px 20px;font-size:14px;color:var(--soft);margin:6px 0 12px}.lgd i{display:inline-block;width:14px;height:14px;border-radius:3px;margin-right:7px;vertical-align:-2px}i.PEPS{background:#1f5a9e;color:#fff}i.AV{background:#4fa3e0;color:#10263c}i.HR{background:#e88a1a;color:#2b1800}
+.br{display:grid;grid-template-columns:minmax(0,330px) minmax(0,1fr);gap:20px;align-items:center;width:100%;text-align:left;border:0;border-radius:0;padding:10px 6px;font-weight:700}.br[aria-expanded=true]{background:var(--zone)}.bb{display:flex;align-items:center;gap:2px;border-left:2px solid var(--ink);padding-block:4px}.bb i{height:34px;display:grid;place-items:center;font-style:normal;font-size:14px;overflow:hidden}.bb i:last-of-type{border-radius:0 4px 4px 0}.bb b{font-size:26px;line-height:1;margin-left:12px}
+.bd{list-style:none;margin:0;padding:4px 12px 14px 356px;background:var(--zone)}.bd li{padding:8px 0;border-top:1px solid var(--line)}.bd li:first-child{border:0}
+.li{list-style:none;margin:0;padding:0}.li li{padding:12px 14px;border:1px solid var(--line);border-left:6px solid #c8202c;margin-top:8px;border-radius:0 6px 6px 0}.li .orl{border-left-color:#e88a1a;background:#fff1de}.li .orl b{color:var(--or);font-size:14px}.more{margin-top:12px}
+@media(max-width:700px){.br{grid-template-columns:minmax(0,1fr);gap:6px}.bd{padding-left:12px}}
 .pr{font-weight:700;font-size:13px;margin-right:6px}.pr.P1{color:#b01722}.pr.P2{color:#8a5a00}.pr.P3{color:#4b6474}
 </style>
 </head>
 <body>
 <header><div class="wrap"><div class="row sp"><h1>Atelier stratégie</h1><div class="row" id="id"></div></div>
-<nav aria-label="Vues"><button data-v="rou">Roulette</button><button data-v="moi">Mes projets</button><button data-v="mur">Vue collective</button><button data-v="fin">Restitution</button><button data-v="adm">Administration</button></nav></div></header>
+<nav aria-label="Vues"><button data-v="rou">Roulette</button><button data-v="moi">Mes projets</button><button data-v="hr">Hors référencement</button><button data-v="mur">Vue collective</button><button data-v="fin">Restitution</button><button data-v="adm">Administration</button></nav></div></header>
 <main class="wrap" id="m"><p>Chargement…</p></main>
 <div id="toast" role="status" hidden></div>
 <script>
@@ -86,22 +94,25 @@ header button.who{background:#84101a;border-color:#fff;color:#fff}
    CONFIGURATION
    ========================================================= */
 const CONFIG = {
-  motDePasse: 'Sdis01GPTN*',            // mot de passe de l'onglet Administration : À REMPLACER
+  motDePasse: 'a-changer',            // mot de passe de l'onglet Administration : À REMPLACER
   tableGroupes: 'Atelier_Groupes',
   tableDecisions: 'Atelier_Decisions',
+  tableSujets: 'Sujets_EQDIR',        // sujets hors référencement (facultative)
   tableProjets: 'Liste_PEPS_AV',
   tableMEO: 'Liste_Action_MEO',
   tablesRecap: /^Recap_(SDACR|PE)_(\d{2})_(\d{2})$/i,
   nomsTypes: {SDACR: 'SDACR', PE: 'Projet d’Établissement'},
+  priorites: {SDACR: ['P1']},         // résultats retenus par document ; un document absent de cette liste est repris en entier
   natures: ['PEPS', 'AV'],
   // Noms de colonnes acceptés (accents, espaces et majuscules ignorés)
   recap: {obj: ['ID_Objectif'], res: ['Resultat_Attendu'], prio: ['Priorite'], fait: ['Realise'],
           eqdir: ['ID_Projet_Action', 'Projet_Action_EQDIR'], pilotage: ['Projet_Action_Pilotage']},
-  projet: {lab: ['ID_Projet_Action', 'ID_Projet_Action_AV', 'Libelle', 'Intitule', 'Nom'], nat: ['Nature', 'Nature_Action', 'Type'], porteur: ['Porteur', 'Porteur_Projet']},
-  meo: {proj: ['ID_Projet_Action_AV'], nat: ['Nature'], porteur: ['Porteur']},
+  projet: {lab: ['ID_Projet_Action', 'ID_Projet_Action_AV', 'Libelle', 'Intitule', 'Nom'], nat: ['Nature', 'Nature_Action', 'Type'], grp: ['Groupement_Porteur', 'Groupement_Pilote', 'Groupement', 'Groupement_Responsable']},
+  meo: {proj: ['ID_Projet_Action_AV'], nat: ['Nature'], grp: ['Groupement_Porteur', 'Groupement_Pilote', 'Groupement', 'Groupement_Responsable']}, colAgent: 'Porteur',
   groupes: {nom: ['Nom'], anim: ['Animateur'], mem: ['Membres'], temps: ['Temps_Conseille'], por: ['Porteur_En_Cours'],
-            prj: ['Projet_En_Cours'], deb: ['Debut_Tour'], aff: ['Affichage'], his: ['Historique']},
-  decisions: {prj: ['Projet'], strat: ['Strategie'], rid: ['ID_Resultat'], ori: ['Origine'], dec: ['Decision'], motif: ['Motif'],
+            prj: ['Projet_En_Cours'], suj: ['Sujet_En_Cours'], deb: ['Debut_Tour'], aff: ['Affichage'], his: ['Historique']},
+  sujets: {lab: ['Sujet'], grp: ['Groupement', 'Groupement_Porteur', 'Groupement_Pilote']},
+  decisions: {prj: ['Projet'], suj: ['Sujet'], strat: ['Strategie'], rid: ['ID_Resultat'], ori: ['Origine'], dec: ['Decision'], motif: ['Motif'],
               aut: ['Auteur'], date: ['Date_Decision'], val: ['Validation'], suite: ['Suite']},
   rafraichissement: 3000              // en millisecondes
 };
@@ -124,11 +135,15 @@ let tt; const toast = (t, err) => { const x = $('toast'); x.textContent = t; x.c
 const api = grist.docApi, write = a => api.applyUserActions(a);
 
 /* ---------- état ---------- */
-let META = null, STR = [], R = new Map(), O = [], AG = new Map(), G = [], D = new Map(), SU = new Map(), P = [], PM = new Map(), SNAP = null, MEO = null;
+let META = null, STR = [], R = new Map(), O = [], AG = new Map(), G = [], D = new Map(), SU = new Map(), P = [], S = [], PM = new Map(), SJ = null, HASJ = false, SNAP = null, MEO = null;
 let GC = {}, DC = {}, PB = [];                         // colonnes des tables d'atelier, problèmes de structure
 let byR = new Map(), byP = new Map();                  // liens retenus, par résultat et par projet
 let me = store.get(), v = 'rou', gid = null, doc = '', open = null, pick = null, q = '', adm = false, bad = false, conf = null, rep = null, det = false;
+let agrp = '';                                        // groupement que l'animateur représente aussi (facultatif)
 let spin = 0, rot = 0, tour = {}, t0 = {}, busy = false, stale = false, sigG = '', sigD = '', ready = false, info = null;
+let mdoc = null, full = {};                          // vue collective : document affiché, listes dépliées
+let hrG = null;                                       // filtre de l'onglet Hors référencement
+const isS = p => p.n === 'HR', pid = x => /^s/.test(x) ? x : +x, HR = 'Hors référencement';
 const rk = (s, i) => s + '|' + i, dk = (p, r) => p + '|' + r;
 const ORI = {E: 'Identifiés au séminaire EQDIR', C: 'Proposés en complément par le pilotage', A: 'Ajoutés pendant l’atelier'};
 const OL = {E: 'EQDIR', C: 'Pilotage', A: 'Ajout'}, OI = {eqdir: 'E', pilotage: 'C', ajout: 'A'};
@@ -169,11 +184,13 @@ async function loadRecap() {
   R = new Map(); O = [];
   for (const s of STR) {
     const raw = await api.fetchTable(s.id), c = s.c = cols(raw, CONFIG.recap), ro = await reader(s.id, raw, c.obj), rr = await reader(s.id, raw, c.res), rp = await reader(s.id, raw, c.prio), o = new Map();
-    s.raw = raw; s.miss = Object.keys(CONFIG.recap).filter(k => k !== 'prio' && !c[k]).map(k => CONFIG.recap[k][0]);
-    raw.id.forEach((id, i) => { const t = rr(i); if (!t) return; const ob = ro(i) || 'Sans orientation';
-      if (!o.has(ob)) o.set(ob, {k: s.id + '|' + ob, s, t: ob, r: []});
-      const x = {k: rk(s.id, id), s, id, i, t, c: code(t), o: o.get(ob), at: c.fait ? raw[c.fait][i] === true : false, pr: (rp(i).toUpperCase().match(/P\s*([123])/) || [])[1] || ''};
-      R.set(x.k, x); o.get(ob).r.push(x); });
+    const only = CONFIG.priorites[s.ty]; s.l0 = s.l; if (only) s.l += ' (' + only.join(', ') + ')'; s.n0 = 0;
+    s.raw = raw; s.miss = Object.keys(CONFIG.recap).filter(k => (k !== 'prio' || only) && !c[k]).map(k => CONFIG.recap[k][0]);
+    raw.id.forEach((id, i) => { const t = rr(i), pp = (rp(i).toUpperCase().match(/P\s*([123])/) || [])[1] || ''; if (!t) return; const hid = !!only && !only.includes('P' + pp), ob = ro(i) || 'Sans orientation'; if (hid) s.n0++;
+      if (!hid && !o.has(ob)) o.set(ob, {k: s.id + '|' + ob, s, t: ob, r: []});
+      const x = {k: rk(s.id, id), s, id, i, t, c: code(t), hid, o: hid ? {t: ob} : o.get(ob), at: c.fait ? raw[c.fait][i] === true : false, pr: pp};
+      R.set(x.k, x); if (!hid) o.get(ob).r.push(x); });
+    if (only && c.prio && !o.size) s.miss.push(c.prio + ' renseignée en ' + only.join(', '));
     const l = [...o.values()].sort((a, b) => cmp(a.t, b.t)); l.forEach(x => x.r.sort((a, b) => cmp(a.t, b.t))); O.push(...l);
   }
 }
@@ -182,64 +199,85 @@ async function loadMeo() {
   if (!c.proj || !c.nat) throw new Error(`colonnes ID_Projet_Action_AV ou Nature introuvables dans ${CONFIG.tableMEO}`);
   const sc = {}; STR.forEach(s => { const x = META.l.filter(y => y.t === CONFIG.tableMEO && y.type === 'RefList:' + s.id); sc[s.id] = (x.find(y => !y.f) || {}).c || null; });
   const L = raw.id.map((id, i) => { const n = rn(i); return {id, p: raw[c.proj][i], n: CONFIG.natures.find(y => norm(y) === norm(n)) || '',
-    w: c.porteur ? (Array.isArray(raw[c.porteur][i]) ? lst(raw[c.porteur][i]) : [raw[c.porteur][i]]).filter(x => typeof x === 'number' && x > 0) : [],
+    i,
     k: Object.fromEntries(STR.map(s => [s.id, sc[s.id] ? lst(raw[sc[s.id]][i]) : []]))}; });
-  MEO = {c, sc, L, of: p => L.filter(x => x.p === p && x.n), all: p => L.filter(x => x.p === p)};
+  MEO = {c, sc, L, raw, of: p => L.filter(x => x.p === p && x.n), all: p => L.filter(x => x.p === p)};
 }
 async function loadAgents() {
-  AG = new Map(); const pc = META.l.find(x => x.t === CONFIG.tableMEO && norm(x.c) === norm(CONFIG.meo.porteur[0])), tg = GC.mem && target(CONFIG.tableGroupes, GC.mem);
+  AG = new Map(); const pc = META.l.find(x => x.t === CONFIG.tableMEO && norm(x.c) === norm(CONFIG.colAgent)), tg = GC.anim && target(CONFIG.tableGroupes, GC.anim);
   if (pc && tg && target(CONFIG.tableMEO, pc.c) === tg) try { AG = await labels(CONFIG.tableMEO, pc.c) || AG; } catch (x) {}
   if (AG.size) return;
-  for (const [t, c] of [[CONFIG.tableGroupes, GC.anim], [CONFIG.tableGroupes, GC.mem]]) { try { const l = c && await labels(t, c); if (l) { AG = l; break; } } catch (x) {} }
+  try { AG = GC.anim && await labels(CONFIG.tableGroupes, GC.anim) || AG; } catch (x) {}
 }
 async function loadG(force) {
   const raw = await api.fetchTable(CONFIG.tableGroupes), s = JSON.stringify(raw); if (s === sigG && !force) return false; sigG = s;
   GC = cols(raw, CONFIG.groupes); const g = (k, i) => GC[k] ? raw[GC[k]][i] : null;
-  G = raw.id.map((id, i) => ({id, nom: String(g('nom', i) || '').trim() || 'Groupe ' + (i + 1), anim: g('anim', i) || 0, mem: lst(g('mem', i)), temps: +g('temps', i) || 3, por: g('por', i) || 0, prj: g('prj', i) || 0,
+  G = raw.id.map((id, i) => ({id, nom: String(g('nom', i) || '').trim() || 'Groupe ' + (i + 1), anim: g('anim', i) || 0, mem: String(g('mem', i) || '').split(/[;\n]/).map(x => x.trim()).filter(Boolean), temps: +g('temps', i) || 3, por: String(g('por', i) || '').trim(), prj: g('suj', i) ? 's' + g('suj', i) : g('prj', i) || 0,
     deb: +g('deb', i) || 0, aff: g('aff', i) || '', his: json(g('his', i), [])})).sort((a, b) => cmp(a.nom, b.nom));
   const x = G.find(y => y.aff), sn = x ? x.aff : '';
-  if (sn !== loadG.sn) { loadG.sn = sn; SNAP = json(sn, null); P = SNAP ? SNAP.p.map(p => ({...p, l: new Map(p.l.map(y => [rk(y[0], y[1]), y[2]]))})) : []; PM = new Map(P.map(p => [p.id, p])); }
+  if (sn !== loadG.sn) { loadG.sn = sn; SNAP = json(sn, null); const un = a => (a || []).map(p => ({...p, l: new Map(p.l.map(y => [rk(y[0], y[1]), y[2]]))})); P = un(SNAP && SNAP.p); S = un(SNAP && SNAP.s); PM = new Map([...P, ...S].map(p => [p.id, p])); }
   return true;
 }
 async function loadD(force) {
   const raw = await api.fetchTable(CONFIG.tableDecisions), s = JSON.stringify(raw); if (s === sigD && !force) return false; sigD = s;
   DC = cols(raw, CONFIG.decisions); D = new Map(); SU = new Map(); const g = (k, i) => DC[k] ? raw[DC[k]][i] : null;
-  raw.id.forEach((id, i) => { const r = rk(g('strat', i), g('rid', i)), p = g('prj', i) || 0;
+  raw.id.forEach((id, i) => { const r = rk(g('strat', i), g('rid', i)), pj = g('prj', i) || 0, sj = g('suj', i) || 0, p = sj ? 's' + sj : pj;
+    if (sj && !g('dec', i)) return;
     if (!p) { if (g('suite', i)) SU.set(r, {id, t: String(g('suite', i))}); return; }
     const a = {valide: 'v', retire: 'r', ajoute: 'a'}[norm(g('dec', i))]; if (!a) return; const k = dk(p, r), old = D.get(k), val = norm(g('val', i));
     D.set(k, {ids: [...(old ? old.ids : []), id], p, r, a, o: OI[norm(g('ori', i))] || 'A', m: String(g('motif', i) || ''), s: val === 'accepte' ? 'ok' : val === 'refuse' ? 'no' : ''}); });
   return true;
 }
 function checkTables() {
-  PB = []; const t = (id, C, def, ty) => { Object.entries(def).forEach(([k, c]) => { if (!C[k]) PB.push(`${id} : colonne ${c[0]} absente`); else if (ty[k]) { const x = META.of(id, C[k]); if (x && !ty[k].test(x.type)) PB.push(`${id} : la colonne ${C[k]} n’a pas le bon type`); } }); };
-  t(CONFIG.tableGroupes, GC, CONFIG.groupes, {anim: /^Ref:/, mem: /^RefList:/, por: /^Ref:/, prj: new RegExp('^Ref:' + CONFIG.tableProjets + '$'), deb: /^DateTime/, temps: /^(Int|Numeric)/, aff: /^Text/, his: /^Text/});
-  t(CONFIG.tableDecisions, DC, CONFIG.decisions, {prj: new RegExp('^Ref:' + CONFIG.tableProjets + '$'), rid: /^(Int|Numeric)/, strat: /^Text/, date: /^DateTime/});
+  PB = []; const X = [/^Text/, 'Texte'], N = [/^(Int|Numeric)/, 'Entier'], Z = [/^DateTime/, 'Date et heure'], Y = [new RegExp('^Ref:' + CONFIG.tableProjets + '$'), 'Référence vers ' + CONFIG.tableProjets], J = [new RegExp('^Ref:' + CONFIG.tableSujets + '$'), 'Référence vers ' + CONFIG.tableSujets];
+  const t = (id, C, def, ty) => { Object.entries(def).forEach(([k, c]) => { if (k === 'suj' && !HASJ) return; if (!C[k]) PB.push(`${id} : colonne ${c[0]} absente`); else if (ty[k]) { const x = META.of(id, C[k]); if (x && !ty[k][0].test(x.type)) PB.push(`${id} : la colonne ${C[k]} doit être de type ${ty[k][1]}`); } }); };
+  t(CONFIG.tableGroupes, GC, CONFIG.groupes, {anim: [/^Ref:/, 'Référence vers la table des agents'], mem: X, por: X, prj: Y, suj: J, deb: Z, temps: N, aff: X, his: X});
+  t(CONFIG.tableDecisions, DC, CONFIG.decisions, {prj: Y, suj: J, rid: N, strat: X, date: Z});
+  if (HASJ) { const of = META.l.filter(x => x.t === CONFIG.tableSujets), has = c => of.find(x => c.some(y => norm(y) === norm(x.c)));
+    Object.values(CONFIG.sujets).forEach(c => { if (of.length && !has(c)) PB.push(`${CONFIG.tableSujets} : colonne ${c[0]} absente`); });
+    if (of.length) STR.forEach(y => { if (!of.some(x => x.type === 'RefList:' + y.id)) PB.push(`${CONFIG.tableSujets} : il manque une colonne de type Référence multiple vers ${y.id}`); }); }
   if (!STR.length) PB.push('Aucune table Recap_SDACR_… ou Recap_PE_… trouvée');
   STR.forEach(s => s.miss.forEach(c => PB.push(`${s.id} : colonne ${c} absente`)));
 }
 
-/* ---------- préparation : photo des projets, des porteurs et des liens de départ ---------- */
+// groupements d'une ligne, quel que soit le type de la colonne (référence, choix, texte ou formule)
+async function grpReader(t, raw, c) {
+  if (!c) return () => []; const x = META.of(t, c), tg = target(t, c), cache = new Map(), cut = !x || /^(Text|Any)/.test(x.type);
+  const tab = async n => { if (cache.has(n)) return; if (n === tg) return void cache.set(n, await labels(t, c)); const a = await api.fetchTable(n), vc = META.l.find(y => new RegExp('^Ref(List)?:' + n + '$').test(y.type) && META.id[y.vis]), k = (vc && a[META.id[vc.vis].c] ? META.id[vc.vis].c : null) || col(a, ['Groupement', 'Nom_Groupement', 'Nom', 'Libelle', 'Intitule']) || Object.keys(a).find(y => y !== 'id' && !y.startsWith('gristHelper') && a[y].some(z => typeof z === 'string' && z.trim())); cache.set(n, new Map(a.id.map((id, i) => [id, String(k ? a[k][i] ?? '' : '').trim()]))); };
+  for (const y of raw[c]) for (const f of refs(y, tg)) if (f.t) await tab(f.t);
+  return i => [...new Set(refs(raw[c][i], tg).flatMap(f => f.txt ? (cut ? f.txt.split(',') : [f.txt]) : [f.t ? cache.get(f.t).get(f.id) : '']).map(y => String(y || '').replace(/;/g, ',').trim()).filter(Boolean))];
+}
+const grpCol = (raw, c) => c || Object.keys(raw).find(k => norm(k).includes('groupement') && !norm(k).includes('impact') && !k.startsWith('gristHelper')) || null;
+
+async function loadSuj() { // lecture directe de la table des sujets hors référencement
+  if (!HASJ) { SJ = {L: new Map(), sc: {}, c: {}}; return; }
+  const T = CONFIG.tableSujets, raw = await api.fetchTable(T), c = cols(raw, CONFIG.sujets), g = await grpReader(T, raw, c.grp), sc = {};
+  STR.forEach(x => { sc[x.id] = (META.l.find(y => y.t === T && y.type === 'RefList:' + x.id && !y.f) || {}).c || null; });
+  SJ = {c, sc, L: new Map(raw.id.map((id, i) => ['s' + id, {id, t: String(c.lab ? raw[c.lab][i] ?? '' : '').trim(), w: g(i), k: Object.fromEntries(STR.map(x => [x.id, sc[x.id] ? lst(raw[sc[x.id]][i]) : []]))}]))};
+}
+
+/* ---------- préparation : photo des projets, des groupements et des liens de départ ---------- */
 async function buildSnap() {
-  await loadMeta(); await loadRecap(); await loadMeo(); await loadD(true);
+  await loadMeta(); await loadRecap(); await loadMeo(); await loadD(true); await loadSuj();
   const T = CONFIG.tableProjets, raw = await api.fetchTable(T), c = cols(raw, CONFIG.projet), rl = await reader(T, raw, c.lab), rn = await reader(T, raw, c.nat), L = new Map(), lab = new Map();
-  const at = MEO.c.porteur && target(CONFIG.tableMEO, MEO.c.porteur) || c.porteur && target(T, c.porteur), ag = target(CONFIG.tableGroupes, GC.mem);
-  if (!at) throw new Error('la colonne Porteur doit être une référence vers la table des agents');
-  if (at !== ag) throw new Error(`les colonnes Animateur et Membres de ${CONFIG.tableGroupes} doivent viser la table ${at}`);
+  const c1 = grpCol(raw, c.grp), c2 = grpCol(MEO.raw, MEO.c.grp), g1 = await grpReader(T, raw, c1), g2 = await grpReader(CONFIG.tableMEO, MEO.raw, c2);
+  if (!c1 && !c2) throw new Error(`aucune colonne de groupement trouvée dans ${T} ni dans ${CONFIG.tableMEO}`);
   let ign = 0;
   raw.id.forEach((id, i) => { const t = rl(i), x = MEO.of(id); if (t) lab.set(norm(t), id); if (!t) return;
     // nature : ligne PEPS/AV de Liste_Action_MEO, sinon colonne Nature du projet, sinon code du projet (2026_01_P, 2026_17_A)
     const k = (t.match(/^\s*\d{4}_\d+_([PA])(?![A-Za-z0-9])/i) || [])[1], n = x.length ? x[0].n : CONFIG.natures.find(y => norm(y) === norm(rn(i))) || (k ? (k.toUpperCase() === 'P' ? 'PEPS' : 'AV') : '');
     if (!n) { ign++; return; }
-    let w = [...new Set(x.flatMap(y => y.w))];
-    if (!w.length && c.porteur && target(T, c.porteur) === at) w = (Array.isArray(raw[c.porteur][i]) ? lst(raw[c.porteur][i]) : [raw[c.porteur][i]]).filter(y => y > 0);
+    let w = g1(i); if (!w.length) w = [...new Set(x.flatMap(y => g2(y.i)))];
     L.set(id, {id, t, n, w, l: new Map()}); });
   for (const s of STR) for (const [k, o] of [['pilotage', 'C'], ['eqdir', 'E']]) { const cc = s.c[k]; if (!cc) continue; const tg = target(s.id, cc) || T;
-    R.forEach(r => { if (r.s.id !== s.id) return; refs(s.raw[cc][r.i], tg).forEach(f => {
+    R.forEach(r => { if (r.s.id !== s.id || (r.hid && o === 'C')) return; refs(s.raw[cc][r.i], tg).forEach(f => {
       let id = f.id; if (f.txt) id = lab.get(norm(f.txt)); else if (f.t === CONFIG.tableMEO) id = (MEO.L.find(y => y.id === f.id) || {}).p;
       const p = L.get(id); if (p) p.l.set(r.k, o); }); }); }
+  const LS = new Map(); SJ.L.forEach((x, id) => { if (x.t) LS.set(id, {id, t: x.t, n: 'HR', w: x.w, l: new Map(STR.flatMap(y => x.k[y.id].map(i => [rk(y.id, i), 'E'])).filter(([q]) => R.has(q)))}); });
+  const pack = M => [...M.values()].sort((a, b) => cmp(a.t, b.t)).map(p => ({...p, l: [...p.l].map(([r, o]) => { const i = r.lastIndexOf('|'); return [r.slice(0, i), +r.slice(i + 1), o]; })}));
   // l'origine déjà enregistrée l'emporte : une nouvelle préparation ne change pas le point de départ
-  D.forEach(d => { const p = L.get(d.p); if (!p) return; if (d.o === 'A') p.l.delete(d.r); else p.l.set(d.r, d.o); });
-  return {d: now(), ign, p: [...L.values()].sort((a, b) => cmp(a.t, b.t)).map(p => ({...p, l: [...p.l].map(([r, o]) => { const i = r.lastIndexOf('|'); return [r.slice(0, i), +r.slice(i + 1), o]; })}))};
+  D.forEach(d => { const p = L.get(d.p) || LS.get(d.p); if (!p) return; if (d.o === 'A') p.l.delete(d.r); else p.l.set(d.r, d.o); });
+  return {d: now(), ign, src: [c1 && T + '.' + c1, c2 && CONFIG.tableMEO + '.' + c2].filter(Boolean), p: pack(L), s: pack(LS)};
 }
 
 /* ---------- calculs ---------- */
@@ -247,42 +285,47 @@ const ori = (p, r) => p.l.get(r) || (D.get(dk(p.id, r)) || {}).o || 'A';
 const linked = (p, r) => { const d = D.get(dk(p.id, r)); if (!d) return p.l.get(r) === 'E'; if (d.s === 'no') return d.a === 'r'; return d.a !== 'r'; };
 function compute() {
   byR = new Map(); byP = new Map(); const add = new Map(); D.forEach(d => { if (!add.has(d.p)) add.set(d.p, []); add.get(d.p).push(d.r); });
-  P.forEach(p => { p.all = [...new Set([...p.l.keys(), ...(add.get(p.id) || [])])].filter(r => R.has(r)); const on = p.all.filter(r => linked(p, r)); byP.set(p.id, on); on.forEach(r => { if (!byR.has(r)) byR.set(r, []); byR.get(r).push(p); }); });
+  [...P, ...S].forEach(p => { p.all = [...new Set([...p.l.keys(), ...(add.get(p.id) || [])])].filter(r => R.has(r)); const on = p.all.filter(r => linked(p, r)); byP.set(p.id, on); on.forEach(r => { if (!byR.has(r)) byR.set(r, []); byR.get(r).push(p); }); });
 }
-const of = r => byR.get(r.k) || [], ofO = o => [...new Set(o.r.flatMap(of))], orph = r => !r.at && !of(r).length;
+const of = r => (byR.get(r.k) || []).filter(p => !isS(p)), ofS = r => (byR.get(r.k) || []).filter(isS), ora = r => !r.at && !of(r).length && ofS(r).length > 0, ofO = o => [...new Set(o.r.flatMap(of))], orph = r => !r.at && !of(r).length && !ofS(r).length;
 const nb = (a, t) => a.filter(p => p.n === t).length, ptodo = p => [...p.l.keys()].filter(r => R.has(r) && !D.has(dk(p.id, r))).length;
-const name = w => AG.get(+w) || 'Agent #' + w, H = () => G.flatMap(g => g.his), passed = id => H().some(h => h.p === id && h.s === 'T');
-const revu = p => passed(p.id) || (p.l.size > 0 && !ptodo(p)), mine = w => P.filter(p => p.w.includes(+w)), left = w => mine(w).filter(p => !passed(p.id) && !G.some(g => g.prj === p.id));
-const turns = w => H().filter(h => h.w === w).length, tps = w => H().filter(h => h.w === w).reduce((s, h) => s + (h.d || 0), 0);
-const elig = g => { const a = g.mem.filter(w => left(w).length); if (!a.length) return a; const l = g.his.length ? g.his[g.his.length - 1].w : 0, b = a.filter(w => w !== l), c = b.length ? b : a, n = Math.min(...c.map(turns)); return c.filter(w => turns(w) === n); };
-const moi = () => +me ? name(me) : '';
-const myG = () => { const w = +me; return me && me !== 'obs' ? G.find(g => g.anim === w) || G.find(g => g.mem.includes(w)) : null; };
+const agent = w => AG.get(+w) || (+w ? 'Agent #' + w : ''), name = w => w, H = () => G.flatMap(g => g.his), passed = id => H().some(h => h.p === id && h.s === 'T');
+const revu = p => passed(p.id) || (p.l.size > 0 && !ptodo(p)), mine = w => P.filter(p => p.w.includes(w)), left = w => mine(w).filter(p => !passed(p.id) && !G.some(g => g.prj === p.id));
+const mineS = w => S.filter(p => p.w.includes(w)), leftS = w => mineS(w).filter(p => !passed(p.id) && !G.some(g => g.prj === p.id));
+// les sujets hors référencement ne passent qu'une fois tous les projets du groupe traités
+const phS = g => !g.mem.some(w => left(w).length), pool = (g, w) => phS(g) ? leftS(w) : left(w);
+const turns = (w, x) => H().filter(h => h.w === w && /^s/.test(h.p) === !!x).length, tps = w => H().filter(h => h.w === w).reduce((s, h) => s + (h.d || 0), 0);
+const elig = g => { const x = phS(g), a = g.mem.filter(w => pool(g, w).length); if (!a.length) return a; const l = g.his.length ? g.his[g.his.length - 1].w : '', b = a.filter(w => w !== l), c = b.length ? b : a, t = w => turns(w, x), n = Math.min(...c.map(t)); return c.filter(w => t(w) === n); };
+// poste : 'g:<groupement>', 'a:<id du groupe>' pour l'animateur, 'obs' pour l'écran projeté
+const myG = () => !me ? null : me.startsWith('a:') ? G.find(g => 'a:' + g.id === me) : me.startsWith('g:') ? G.find(g => g.mem.includes(me.slice(2))) : null;
+const isAn = g => !!g && me === 'a:' + g.id, grpMe = () => me && me.startsWith('g:') ? me.slice(2) : me && me.startsWith('a:') ? agrp : '';
+const moi = () => !me || me === 'obs' ? '' : isAn(myG()) ? ('Animateur ' + myG().nom + (myG().anim ? ' (' + agent(myG().anim) + ')' : '')) : grpMe();
 const curG = () => myG() || G.find(g => g.id === gid) || G[0];
 const el = g => Math.max(0, Math.floor(now() - (t0[g.id] || g.deb + 3)));
-const canEdit = p => { const g = myG(); return p.w.includes(+me) || !!(g && g.anim === +me && g.prj === p.id); };
+const canEdit = p => { const g = myG(); return (!!grpMe() && p.w.includes(grpMe())) || (isAn(g) && g.prj === p.id); };
 const os = () => O.filter(o => !doc || o.s.id === doc), rs = () => os().flatMap(o => o.r);
 
 /* ---------- éléments d'affichage ---------- */
-const tag = p => `<span class="tag ${p.n}">${p.n}</span>`, at = r => r.at ? ' <span class="tag at">Atteint</span>' : '', pr = r => r.pr ? `<span class="pr P${r.pr}">P${r.pr}</span>` : '';
+const tag = p => `<span class="tag ${p.n}">${isS(p) ? HR : p.n}</span>`, at = r => r.at ? ' <span class="tag at">Atteint</span>' : '', pr = r => r.pr ? `<span class="pr P${r.pr}">P${r.pr}</span>` : '';
 const filt = () => STR.length < 2 ? '' : `<div class="row" role="group" aria-label="Document"><button id="f-" data-doc="" class="${doc ? '' : 'on'}" aria-pressed="${!doc}">Tous</button>${STR.map(s => `<button id="f-${s.id}" data-doc="${s.id}" class="${doc === s.id ? 'on' : ''}" aria-pressed="${doc === s.id}">${e(s.l)}</button>`).join('')}</div>`;
 const TX = {v: 'Validé', r: 'Retiré', a: 'Ajouté'};
 function card(p) {
   const ed = canEdit(p);
   const ln = r => { const x = R.get(r), d = D.get(dk(p.id, r)), b = (a, t, c) => `<button id="${a}-${p.id}-${r}" data-a="${a}" data-p="${p.id}" data-r="${e(r)}" class="${c || ''}">${t}</button>`;
-    return `<div class="lk ${d && d.a === 'r' ? 'ret' : ''}"><div><div><span class="t">${e(x.t)}</span>${at(x)}</div><div class="s">${e(x.s.l)}, ${e(x.o.t)}</div></div><div class="row">${d ? `<span class="st ${d.a}">${TX[d.a]}${d.s === 'no' ? ', refusé' : d.s === 'ok' ? ', accepté' : ''}</span>${ed ? b('u', 'Annuler') : ''}` : ed ? b('v', 'Valider', 'pri') + b('r', 'Retirer') : '<span class="st">À confirmer</span>'}</div>${d && d.a === 'r' ? (ed ? `<input id="m-${p.id}-${r}" data-m="${e(dk(p.id, r))}" aria-label="Motif du retrait" placeholder="Motif du retrait (facultatif)" value="${e(d.m)}">` : d.m ? `<div class="s">Motif : ${e(d.m)}</div>` : '') : ''}</div>`; };
-  return `<article class="card"><div class="h">${tag(p)}<h3>${e(p.t)}</h3><span class="s">${pl((byP.get(p.id) || []).length, 'résultat relié', 'résultats reliés')}</span></div>${p.all.length ? '' : '<p class="foot" style="color:var(--red)">Aucun résultat identifié ni proposé pour l’instant.</p>'}
+    return `<div class="lk ${d && d.a === 'r' ? 'ret' : ''}"><div><div>${pr(x)}<span class="t">${e(x.t)}</span>${at(x)}</div><div class="s">${e(x.s.l0)}, ${e(x.o.t)}</div></div><div class="row">${d ? `<span class="st ${d.a}">${TX[d.a]}${d.s === 'no' ? ', refusé' : d.s === 'ok' ? ', accepté' : ''}</span>${ed ? b('u', 'Annuler') : ''}` : ed ? b('v', 'Valider', 'pri') + b('r', 'Retirer') : '<span class="st">À confirmer</span>'}</div>${d && d.a === 'r' ? (ed ? `<input id="m-${p.id}-${r}" data-m="${e(dk(p.id, r))}" aria-label="Motif du retrait" placeholder="Motif du retrait (facultatif)" value="${e(d.m)}">` : d.m ? `<div class="s">Motif : ${e(d.m)}</div>` : '') : ''}</div>`; };
+  return `<article class="card ${isS(p) ? 'hr' : ''}"><div class="h">${tag(p)}<h3>${e(p.t)}</h3><span class="s">${pl((byP.get(p.id) || []).length, 'résultat relié', 'résultats reliés')}</span></div>${p.all.length ? '' : '<p class="foot" style="color:var(--red)">Aucun résultat identifié ni proposé pour l’instant.</p>'}
   ${['E', 'C', 'A'].map(o => { const l = p.all.filter(r => ori(p, r) === o); return l.length ? `<div class="og ${o}">${ORI[o]}</div>${l.map(ln).join('')}` : ''; }).join('')}
   ${ed ? `<div class="foot"><button id="add-${p.id}" data-pick="${p.id}" aria-expanded="${pick === p.id}">${pick === p.id ? 'Fermer la liste' : 'Ajouter un résultat'}</button>${pick === p.id ? `<div class="pick"><input id="q" type="search" aria-label="Rechercher un résultat" placeholder="Rechercher un résultat ou une orientation" value="${e(q)}"><div class="opts" id="opts">${opts(p)}</div></div>` : ''}</div>` : ''}</article>`;
 }
 function opts(p) {
-  const w = q.split(/\s+/).map(norm).filter(Boolean), l = [...R.values()].filter(r => !p.all.includes(r.k) && w.every(x => norm(r.t + ' ' + r.o.t + ' ' + r.s.l).includes(x)));
+  const w = q.split(/\s+/).map(norm).filter(Boolean), l = [...R.values()].filter(r => !r.hid && !p.all.includes(r.k) && w.every(x => norm(r.t + ' ' + r.o.t + ' ' + r.s.l).includes(x)));
   return l.map(r => `<button data-a="a" data-p="${p.id}" data-r="${e(r.k)}">${e(r.t)}${at(r)}<span class="s" style="display:block">${e(r.s.l)}, ${e(r.o.t)}</span></button>`).join('') || '<p class="s" style="padding:12px;margin:0">Aucun résultat ne correspond.</p>';
 }
 function wheel(g) {
   const M = g.mem, E = elig(g), n = M.length, c = 170, f = x => x.toFixed(1), pt = (a, r) => f(c + r * Math.sin(a)) + ' ' + f(c - r * Math.cos(a)); if (!n) return '';
   if (!spin && g.prj && M.includes(g.por)) rot = 360 - (M.indexOf(g.por) + .5) * 360 / n;
   return `<svg class="wh" viewBox="0 0 340 340" role="img" aria-label="Roulette des porteurs du groupe"><circle cx="170" cy="170" r="160" fill="var(--ink)"/><g id="wg" style="transform:rotate(${rot}deg)">${M.map((w, i) => {
-    const A = 2 * Math.PI / n, a = i * A, on = spin ? left(w).length || g.por === w : g.prj ? g.por === w : E.includes(w), fl = on ? (i % 2 ? '#66584f' : '#a3141f') : 'var(--line)', k = (i + .5) * 360 / n, nm = name(w), t = nm.length > 16 ? nm.slice(0, 15) + '…' : nm;
+    const A = 2 * Math.PI / n, a = i * A, on = spin ? pool(g, w).length || g.por === w : g.prj ? g.por === w : E.includes(w), fl = on ? (i % 2 ? '#66584f' : '#a3141f') : 'var(--line)', k = (i + .5) * 360 / n, nm = w.replace(/^groupement\s+(de\s+la\s+|de\s+l['’]\s*|des\s+|du\s+|de\s+)?/i, '') || w, t = nm.length > 16 ? nm.slice(0, 15) + '…' : nm;
     return (n === 1 ? `<circle cx="170" cy="170" r="150" fill="${fl}"/>` : `<path d="M170 170L${pt(a, 150)}A150 150 0 ${A > Math.PI ? 1 : 0} 1 ${pt(a + A, 150)}Z" fill="${fl}" stroke="var(--bg)" stroke-width="3"/>`) + (n < 5 ? `<text transform="rotate(${k} 170 170)" x="170" y="72" fill="${on ? '#fff' : 'var(--ink)'}" style="font-size:14px">${e(t)}</text>` : `<text transform="rotate(${k} 170 170) translate(170 82) rotate(90)" y="4" fill="${on ? '#fff' : 'var(--ink)'}" style="font-size:12px">${e(t)}</text>`);
   }).join('')}</g><circle cx="170" cy="170" r="22" fill="var(--bg)"/><path d="M152 2h36l-18 34z" fill="var(--bg)" stroke="var(--ink)" stroke-width="3"/></svg>`;
 }
@@ -291,53 +334,63 @@ const notReady = () => `<div class="emp"><h3>L’atelier n’est pas encore ouve
 /* ---------- vues ---------- */
 const V = {
   who() {
-    const w = new Map(); G.forEach(g => [g.anim, ...g.mem].filter(Boolean).forEach(x => { if (!w.has(x)) w.set(x, g); }));
-    return `<h2>Qui êtes-vous ?</h2><p class="s">Choisissez votre nom : le widget affichera votre groupe et vos projets.</p>${G.map(g => { const l = [...w].filter(x => x[1] === g).map(x => x[0]).sort((a, b) => cmp(name(a), name(b))); return l.length ? `<section class="b"><h3>${e(g.nom)}</h3><div class="names">${l.map(x => `<button id="w-${x}" data-me="${x}">${e(name(x))}${g.anim === x ? ' <span class="s">(animateur)</span>' : ''}</button>`).join('')}</div></section>` : ''; }).join('')}
+    return `<h2>Quel est votre groupement ?</h2><p class="s">Choisissez votre groupement, ou votre rôle d’animateur : le widget affichera votre groupe et vos projets.</p>${G.map(g => `<section class="b"><h3>${e(g.nom)}</h3><div class="names">${g.mem.map((x, i) => `<button id="w-${g.id}-${i}" data-me="${e('g:' + x)}">${e(x)}</button>`).join('')}<button id="wa-${g.id}" data-me="a:${g.id}" style="border-color:var(--red)"><strong>Animateur</strong>${g.anim ? ' <span class="s">' + e(agent(g.anim)) + '</span>' : ''}</button></div></section>`).join('')}
     <section class="b"><h3>Autre</h3><div class="names"><button id="w-obs" data-me="obs">Écran projeté ou observateur</button></div></section>`;
   },
   rou() {
     const g = curG(); if (!g || !SNAP) return notReady();
-    const an = g.anim === +me, p = !spin && g.prj ? PM.get(g.prj) : null, M = g.mem, L = [...new Set(M.flatMap(left))], rest = L.length, t = p ? ptodo(p) : 0, mi = p && g.por === +me, act = M.filter(w => left(w).length);
+    const an = isAn(g), p = !spin && g.prj ? PM.get(g.prj) : null, M = g.mem, np = new Set(M.flatMap(left)).size, nh = new Set(M.flatMap(leftS)).size, rest = np + nh, t = p ? ptodo(p) : 0, mi = p && !!grpMe() && g.por === grpMe(), act = M.filter(w => pool(g, w).length), x = phS(g), rt = [np || !nh ? pl(np, 'projet ou action', 'projets et actions') : '', nh ? pl(nh, 'sujet') + ' hors référencement' : ''].filter(Boolean).join(', puis ');
     const ch = myG() ? '' : `<div class="row" role="group" aria-label="Groupe">${G.map(x => `<button id="g-${x.id}" data-g="${x.id}" class="${x === g ? 'on' : ''}" aria-pressed="${x === g}">${e(x.nom)}</button>`).join('')}</div>`;
-    const h2 = spin ? 'La roulette tourne' : p ? (mi ? 'C’est à vous de présenter' : name(g.por) + ' a la parole') : !M.length ? 'Ce groupe est vide' : rest ? (an ? 'À qui le tour ?' : 'En attente du tirage') : 'Le groupe a tout passé en revue';
-    return `<div class="row sp"><div><h2>${e(h2)}</h2><p class="s">${e(g.nom)}, animé par ${g.anim ? e(name(g.anim)) : 'personne pour l’instant'}. ${act.length && !p && !spin ? 'Tour ' + (Math.min(...act.map(turns)) + 1) + '. ' : ''}Reste ${pl(rest, 'projet ou action', 'projets et actions')} après celui-ci.</p></div>${ch}</div>`.replace(p || spin ? '\u0000' : ' après celui-ci', '') + `
-    <div class="rl"><div>${wheel(g)}${an && !g.prj && !spin ? `<button id="go" class="pri go" data-x="go" ${rest ? '' : 'disabled'}>Lancer la roulette</button>` : ''}</div><div id="now">${p ? `${mi || !an ? `<div class="say ${mi ? '' : 'o'}"><p>${mi ? 'C’est à vous' : e(name(g.por)) + ' présente'}</p>${mi ? 'Présentez le projet, échangez avec le groupe, puis enregistrez vos choix.' : 'Écoutez et réagissez. Le porteur enregistre les choix sur son poste.'}</div>` : ''}
+    const h2 = spin ? 'La roulette tourne' : p ? (mi ? 'C’est à vous de présenter' : name(g.por) + ' a la parole') : !M.length ? 'Ce groupe est vide' : rest ? (np ? (an ? 'À qui le tour ?' : 'En attente du tirage') : 'Place aux sujets hors référencement') : 'Le groupe a tout passé en revue';
+    return `<div class="row sp"><div><h2>${e(h2)}</h2><p class="s">${e(g.nom)}, ${g.anim ? 'animé par ' + e(agent(g.anim)) : 'animateur non renseigné'}. ${act.length && !p && !spin ? 'Tour ' + (Math.min(...act.map(w => turns(w, x))) + 1) + '. ' : ''}Reste ${rt} après celui-ci.</p></div>${ch}</div>`.replace(p || spin ? '\u0000' : ' après celui-ci', '') + `
+    <div class="rl"><div>${wheel(g)}${an && !g.prj && !spin ? `<button id="go" class="pri go" data-x="go" ${rest ? '' : 'disabled'}>Lancer la roulette</button>` : ''}</div><div id="now">${p ? `${mi || !an ? `<div class="say ${mi ? '' : 'o'}"><p>${mi ? 'C’est à vous' : e(name(g.por)) + ' présente'}</p>${mi ? 'Présentez ' + (isS(p) ? 'le sujet' : 'le projet') + ', échangez avec le groupe, puis enregistrez vos choix.' : 'Écoutez et réagissez. Le groupement enregistre ses choix sur son poste.'}</div>` : ''}
       <div class="row sp" style="margin-bottom:14px"><div><span class="tm" id="tm">0:00</span> <span class="s">sur ${mn(g.temps * 60)}</span></div>${an ? '<button id="sk" data-x="sk">Passer son tour</button>' : ''}</div>${card(p)}${an ? `<button id="nx" class="pri go" data-x="nx" ${t ? 'disabled' : ''}>${t ? 'Encore ' + pl(t, 'résultat') + ' à traiter' : rest ? 'Terminé, relancer la roulette' : 'Terminer'}</button>` : ''}`
-      : `<div class="emp"><h3>${spin ? 'Qui va présenter ?' : rest ? (an ? 'La roulette choisit le porteur, puis un de ses projets' : 'Le porteur et le projet s’afficheront ici') : M.length ? 'Tous les projets du groupe ont été examinés' : 'Aucun membre'}</h3><p>${spin ? '' : rest ? 'Personne ne repasse avant que les autres aient parlé, tant qu’il leur reste des projets.' : M.length ? 'Rendez-vous dans la vue collective.' : 'Composez le groupe dans l’onglet Administration.'}</p></div>`}</div></div>
-    ${M.length ? `<section class="b"><h3>Temps de parole du groupe</h3><table><thead><tr><th>Porteur</th><th class="num">Passés</th><th class="num">Restants</th><th class="num">Temps</th></tr></thead><tbody>${M.map(w => `<tr><td>${p && g.por === w ? '<strong>' + e(name(w)) + '</strong>' : e(name(w))}</td><td class="num">${mine(w).filter(x => passed(x.id)).length}</td><td class="num">${mine(w).filter(x => !passed(x.id)).length}</td><td class="num">${mn(tps(w))}</td></tr>`).join('')}</tbody></table></section>` : ''}`;
+      : `<div class="emp"><h3>${spin ? 'Qui va présenter ?' : rest ? (an ? 'La roulette choisit un groupement, puis un de ses ' + (np ? 'projets' : 'sujets') : 'Le groupement et son ' + (np ? 'projet' : 'sujet') + ' s’afficheront ici') : M.length ? 'Tout a été examiné' : 'Aucun membre'}</h3><p>${spin ? '' : rest ? 'Aucun groupement ne repasse avant que les autres aient parlé, tant qu’il leur en reste.' : M.length ? 'Rendez-vous dans la vue collective.' : 'Composez le groupe dans l’onglet Administration.'}</p></div>`}</div></div>
+    ${M.length ? `<section class="b"><h3>Temps de parole du groupe</h3><table><thead><tr><th>Groupement</th><th class="num">Passés</th><th class="num">Restants</th><th class="num">Temps</th></tr></thead><tbody>${M.map(w => `<tr><td>${p && g.por === w ? '<strong>' + e(name(w)) + '</strong>' : e(name(w))}</td><td class="num">${[...mine(w), ...mineS(w)].filter(x => passed(x.id)).length}</td><td class="num">${[...mine(w), ...mineS(w)].filter(x => !passed(x.id)).length}</td><td class="num">${mn(tps(w))}</td></tr>`).join('')}</tbody></table></section>` : ''}`;
   },
   moi() {
-    if (!SNAP) return notReady(); if (me === 'obs') return '<div class="emp"><h3>Vous êtes en mode observateur</h3><p>Changez de nom en haut à droite pour voir vos projets.</p></div>';
-    const l = mine(me), t = l.reduce((s, p) => s + ptodo(p), 0);
-    return `<h2>${l.length ? pl(l.length, 'projet ou action', 'projets et actions') + ' à votre nom' : 'Aucun projet ni action à votre nom'}</h2><p class="s">Validez chaque résultat identifié ou proposé, retirez ceux qui ne conviennent pas, ajoutez ceux qui manquent.</p>${l.map(card).join('')}${l.length ? `<div class="end">${t ? 'Il reste ' + pl(t, 'résultat') + ' à traiter.' : 'Tous vos résultats sont traités.'}</div>` : ''}`;
+    if (!SNAP) return notReady(); if (me === 'obs') return '<div class="emp"><h3>Vous êtes en mode observateur</h3><p>Changez de poste en haut à droite pour voir vos projets.</p></div>';
+    const g0 = myG(), sel = isAn(g0) ? `<label class="row" style="margin-bottom:18px">Vous êtes animateur. Afficher les projets de <select id="ag"><option value="">Choisir un groupement</option>${g0.mem.map(x => `<option ${x === agrp ? 'selected' : ''}>${e(x)}</option>`).join('')}</select></label>` : ''; if (sel && !agrp) return sel;
+    const l = mine(grpMe()), t = l.reduce((s, p) => s + ptodo(p), 0);
+    return sel + `<h2>${e(grpMe())} : ${l.length ? pl(l.length, 'projet ou action', 'projets et actions') : 'aucun projet ni action'}</h2><p class="s">Validez chaque résultat identifié ou proposé, retirez ceux qui ne conviennent pas, ajoutez ceux qui manquent.</p>${l.map(card).join('')}${l.length ? `<div class="end">${t ? 'Il reste ' + pl(t, 'résultat') + ' à traiter.' : 'Tous vos résultats sont traités.'}</div>` : ''}`;
+  },
+  hr() {
+    if (!HASJ) return `<div class="emp"><h3>Aucun sujet hors référencement</h3><p>La table ${CONFIG.tableSujets} n’existe pas encore dans ce document.</p></div>`;
+    if (!SNAP) return notReady(); const g = myG(), W = [...new Set(S.flatMap(p => p.w))].sort(cmp), f = hrG !== null ? hrG : W.includes(grpMe()) ? grpMe() : '', l = S.filter(p => !f || p.w.includes(f)), n = g ? new Set([...g.mem.flatMap(left), ...(g.prj && !/^s/.test(g.prj) ? [g.prj] : [])]).size : 0, k = l.reduce((a, p) => a + ptodo(p), 0);
+    return `<div class="row sp"><div><h2>${pl(l.length, 'sujet')} hors référencement</h2><p class="s">Sujets cités au séminaire EQDIR qui n’existent pas dans la base des projets. ${g ? (n ? `Ils passeront à la roulette après les projets de votre groupe (encore ${n}).` : 'C’est leur tour à la roulette.') : ''}</p></div>${W.length ? `<label class="row"><span class="s">Groupement</span><select id="hrg"><option value="">Tous</option>${W.map(w => `<option ${w === f ? 'selected' : ''}>${e(w)}</option>`).join('')}</select></label>` : ''}</div>
+    ${l.map(p => `<div>${f ? '' : `<p class="s" style="margin:18px 0 -12px">${e(p.w.join(', ') || 'Sans groupement')}</p>`}${card(p)}</div>`).join('')}${l.length ? `<div class="end">${k ? 'Il reste ' + pl(k, 'résultat') + ' à traiter.' : 'Tous les résultats de ces sujets sont traités.'}</div>` : ''}`;
   },
   mur() {
-    if (!SNAP) return notReady(); const r = rs(), z = r.filter(orph).length, a = [...new Set(r.flatMap(of))], ra = r.filter(x => x.at).length;
-    return `<div class="row sp"><h2>${z ? pl(z, 'résultat') + ' à atteindre sans projet ni action' : 'Aucun résultat à atteindre n’est sans projet ni action'}</h2>${filt()}</div>
-    <div class="kp"><div><b>${nb(a, 'PEPS')}</b>projets PEPS reliés</div><div><b>${nb(a, 'AV')}</b>actions AV reliées</div><div><b style="color:var(--ok)">${ra}/${r.length}</b>résultats déjà atteints</div><div><b class="${z ? 'z' : ''}">${z}</b>résultats sans lien</div><div><b>${P.filter(revu).length}/${P.length}</b>projets et actions passés en revue</div></div>
-    <p class="s leg" style="margin-bottom:14px"><i style="margin-left:0"></i>projet PEPS<i class="AV"></i>action AV. Case verte : atteint selon la direction. Case rouge : sans projet ni action. Touchez une case pour voir le détail.</p>
-    ${os().map(o => { const l = ofO(o), x = o.r.find(y => y.k === open), k = o.r.filter(y => y.at).length; return `<div class="or"><div><div class="n">${l.length}</div><h3>${e(o.t)}</h3><p class="s">${pl(nb(l, 'PEPS'), 'projet')}, ${pl(nb(l, 'AV'), 'action')}<br>${k} sur ${pl(o.r.length, 'résultat')} atteint${k > 1 ? 's' : ''}<br>${e(o.s.l)}</p></div><div class="cells">${o.r.map(y => { const u = of(y); return `<button id="c-${y.k}" class="c ${y.at ? 'at' : u.length ? '' : 'z'}" data-open="${e(y.k)}" aria-expanded="${open === y.k}" title="${e(y.t)}"><span>${at(y)}${pr(y)}${e(y.t)}</span><span class="q"><b>${u.length}</b>${u.map(p => `<i class="${p.n}"></i>`).join('')}</span></button>`; }).join('')}${x ? `<div class="det"><strong>${e(x.t)}</strong>${x.at ? '<p>Déclaré atteint par la direction.</p>' : ''}${of(x).length ? `<ul>${of(x).map(p => `<li>${tag(p)} ${e(p.t)} <span class="s">${e(p.w.map(name).join(', '))}</span></li>`).join('')}</ul>` : '<p>Aucun projet ni action relié.</p>'}</div>` : ''}</div></div>`; }).join('')}
-    <p class="s">Un projet relié à plusieurs résultats d’une même orientation compte une seule fois dans son total. Les résultats du séminaire EQDIR comptent tant qu’ils ne sont pas retirés, ceux du pilotage dès qu’ils sont validés.</p>`;
+    if (!SNAP) return notReady(); if (!STR.length) return ''; const s = STR.find(x => x.id === mdoc) || STR[0], os = O.filter(o => o.s === s), rg = ['PEPS', 'AV', 'HR'], all = o => [...ofO(o), ...new Set(o.r.flatMap(ofS))].sort((a, b) => rg.indexOf(a.n) - rg.indexOf(b.n) || cmp(a.t, b.t)), mx = Math.max(1, ...O.map(o => all(o).length));
+    const rr = os.flatMap(o => o.r), z = [...rr.filter(orph), ...rr.filter(ora)], t = rr.filter(x => x.at).length, np = [...P, ...S].filter(p => !(byP.get(p.id) || []).length);
+    const list = (k, l) => `<ul class="li">${(full[k] ? l : l.slice(0, 5)).join('')}</ul>${l.length > 5 ? `<button class="more" id="full-${k}" data-full="${k}">${full[k] ? 'Réduire la liste' : 'Voir tout (' + l.length + ')'}</button>` : ''}`;
+    return `<div class="sub" role="group" aria-label="Document">${STR.map(x => `<button id="md-${x.id}" data-md="${x.id}" class="${x === s ? 'cur' : ''}" aria-pressed="${x === s}">${e(x.l)}</button>`).join('')}</div>
+    <section><h2>Projets et actions liés à chaque grande orientation</h2><div class="lgd"><span><i class="PEPS"></i>Projets PEPS</span><span><i class="AV"></i>Actions AV</span>${HASJ ? '<span><i class="HR"></i>Sujets hors référencement</span>' : ''}<span>Touchez une barre pour voir le détail.</span></div>
+    ${os.map(o => { const l = all(o), x = open === o.k; return `<button class="br" id="o-${e(o.k)}" data-open="${e(o.k)}" aria-expanded="${x}"><span>${e(o.t)}</span><span class="bb">${[['PEPS', 'projet'], ['AV', 'action'], ['HR', 'sujet']].map(([n, w]) => { const c = nb(l, n); return c ? `<i class="${n}" style="width:calc((100% - 70px)*${c / mx})" title="${pl(c, w)}${n === 'HR' ? ' hors référencement' : ' ' + n}">${c}</i>` : ''; }).join('')}<b>${l.length}</b></span></button>${x ? `<ul class="bd">${l.map(p => `<li>${tag(p)} ${e(p.t)} <span class="s">${e(p.w.join(', '))}</span><div class="s">${o.r.filter(y => (byP.get(p.id) || []).includes(y.k)).map(y => e(y.t)).join('<br>')}</div></li>`).join('') || '<li>Aucun projet, action ni sujet relié.</li>'}</ul>` : ''}`; }).join('')}</section>
+    <section class="b"><h2><b class="rd">${z.length}</b> ${z.length > 1 ? 'résultats' : 'résultat'} sans projet ni action</h2>${t ? `<p class="s">${pl(t, 'résultat déjà atteint n’est pas compté', 'résultats déjà atteints ne sont pas comptés')} ici.</p>` : ''}${list('a', z.map(y => `<li class="${ofS(y).length ? 'orl' : ''}">${pr(y)}${e(y.t)}<div class="s">${e(y.o.t)}</div>${ofS(y).length ? `<b>Hors référencement : ${ofS(y).map(p => e(p.t) + (p.w.length ? ' (' + e(p.w.join(', ')) + ')' : '')).join(', ')}</b>` : ''}</li>`))}</section>
+    <section class="b"><h2><b class="rd">${np.length}</b> ${np.length > 1 ? 'projets et actions' : 'projet ou action'} sans aucun lien stratégique</h2><p class="s">Ni avec le SDACR, toutes priorités comprises, ni avec le Projet d’Établissement. La liste est la même dans les deux onglets.</p>${list('q', np.map(p => `<li>${tag(p)} ${e(p.t)} <span class="s">${e(p.w.join(', ') || 'Sans groupement')}</span></li>`))}</section>`;
   },
   fin() {
-    if (!SNAP) return notReady(); const z = rs().filter(orph).sort((a, b) => (a.pr || '9').localeCompare(b.pr || '9')), za = rs().filter(r => r.at), np = P.filter(p => !(byP.get(p.id) || []).length), ns = P.filter(p => !revu(p)).length, e0 = r => P.some(p => p.l.get(r.k) === 'E');
+    if (!SNAP) return notReady(); const z = rs().filter(orph).sort((a, b) => (a.pr || '9').localeCompare(b.pr || '9')), za = rs().filter(r => r.at), np = [...P, ...S].filter(p => !(byP.get(p.id) || []).length), ns = P.filter(p => !revu(p)).length, zo = rs().filter(ora), e0 = r => [...P, ...S].some(p => p.l.get(r.k) === 'E');
     return `<div class="row sp"><h2>Restitution de l’atelier</h2><div class="row">${filt()}<button id="cp" data-x="cp" class="pri">Copier la synthèse</button></div></div>${ns ? `<p class="s" style="margin-top:10px">Provisoire : ${pl(ns, 'projet ou action reste', 'projets et actions restent')} à passer en revue.</p>` : ''}
-    <section class="b"><h3>Projets et actions reliés par orientation</h3><table><thead><tr><th>Orientation</th><th class="num">PEPS</th><th class="num">AV</th><th class="num">Total</th><th class="num">EQDIR</th><th class="num">Atteints</th><th class="num">Sans lien</th></tr></thead><tbody>${os().map(o => { const l = ofO(o), b = P.filter(p => o.r.some(r => p.l.get(r.k) === 'E')).length, n = o.r.filter(orph).length; return `<tr><td>${e(o.t)}<div class="s">${e(o.s.l)}</div></td><td class="num">${nb(l, 'PEPS')}</td><td class="num">${nb(l, 'AV')}</td><td class="num"><strong>${l.length}</strong></td><td class="num">${b}</td><td class="num">${o.r.filter(r => r.at).length}/${o.r.length}</td><td class="num ${n ? 'z' : ''}">${n}/${o.r.length}</td></tr>`; }).join('')}</tbody></table><p class="s" style="margin-top:8px">Colonne EQDIR : total issu du séminaire, avant l’atelier. Un résultat déjà atteint n’est jamais compté comme sans lien.</p></section>
-    <section class="b"><h3>Ce que l’atelier a changé</h3><table><thead><tr><th>Origine des liens</th><th class="num">Retenus</th><th class="num">Retirés</th><th class="num">À traiter</th></tr></thead><tbody>${['E', 'C', 'A'].map(o => { const L = P.flatMap(p => p.all.filter(r => ori(p, r) === o && (!doc || R.get(r).s.id === doc)).map(r => ({d: D.has(dk(p.id, r)), on: linked(p, r)}))), a = L.filter(x => x.d); return `<tr><td>${ORI[o]}</td><td class="num">${a.filter(x => x.on).length}</td><td class="num">${a.filter(x => !x.on).length}</td><td class="num">${o === 'A' ? '' : L.length - a.length}</td></tr>`; }).join('')}</tbody></table></section>
+    <section class="b"><h3>Projets et actions reliés par orientation</h3><table><thead><tr><th>Orientation</th><th class="num">PEPS</th><th class="num">AV</th>${HASJ ? '<th class="num">Hors réf.</th>' : ''}<th class="num">Total</th><th class="num">EQDIR</th><th class="num">Atteints</th><th class="num">Sans lien</th></tr></thead><tbody>${os().map(o => { const l = ofO(o), hs = new Set(o.r.flatMap(ofS)).size, b = [...P, ...S].filter(p => o.r.some(r => p.l.get(r.k) === 'E')).length, n = o.r.filter(orph).length; return `<tr><td>${e(o.t)}<div class="s">${e(o.s.l)}</div></td><td class="num">${nb(l, 'PEPS')}</td><td class="num">${nb(l, 'AV')}</td>${HASJ ? `<td class="num">${hs}</td>` : ''}<td class="num"><strong>${l.length + hs}</strong></td><td class="num">${b}</td><td class="num">${o.r.filter(r => r.at).length}/${o.r.length}</td><td class="num ${n ? 'z' : ''}">${n}/${o.r.length}</td></tr>`; }).join('')}</tbody></table><p class="s" style="margin-top:8px">Colonne EQDIR : total issu du séminaire, avant l’atelier.${HASJ ? ' Hors réf. : sujets hors référencement, compris dans le total.' : ''} Un résultat déjà atteint n’est jamais compté comme sans lien.</p></section>
+    <section class="b"><h3>Ce que l’atelier a changé</h3><table><thead><tr><th>Origine des liens</th><th class="num">Retenus</th><th class="num">Retirés</th><th class="num">À traiter</th></tr></thead><tbody>${['E', 'C', 'A'].map(o => { const L = [...P, ...S].flatMap(p => p.all.filter(r => ori(p, r) === o && !R.get(r).hid && (!doc || R.get(r).s.id === doc)).map(r => ({d: D.has(dk(p.id, r)), on: linked(p, r)}))), a = L.filter(x => x.d); return `<tr><td>${ORI[o]}</td><td class="num">${a.filter(x => x.on).length}</td><td class="num">${a.filter(x => !x.on).length}</td><td class="num">${o === 'A' ? '' : L.length - a.length}</td></tr>`; }).join('')}</tbody></table></section>
     <section class="b"><h3>Résultats sans projet ni action (${z.length})</h3>${z.length ? `<table class="stack"><thead><tr><th>Résultat attendu</th><th>Origine</th><th>Suite à donner</th></tr></thead><tbody>${z.map(r => { const s = SU.get(r.k); return `<tr><td>${pr(r)}${e(r.t)}<div class="s">${e(r.s.l)}, ${e(r.o.t)}</div></td><td>${e0(r) ? 'Depuis l’atelier' : 'Déjà sans lien'}</td><td><select id="s-${r.k}" data-s="${e(r.k)}" aria-label="Suite à donner">${['À décider', 'Rattacher un projet existant', 'Créer un projet ou une action', 'Reporter', 'Laisser sans projet'].map(t => `<option ${s && s.t === t ? 'selected' : ''}>${t}</option>`).join('')}</select></td></tr>`; }).join('')}</tbody></table>` : '<p>Aucun.</p>'}</section>
+    ${HASJ ? `<section class="b"><h3>Résultats couverts seulement par un sujet hors référencement (${zo.length})</h3>${zo.length ? `<table class="stack"><tbody>${zo.map(r => `<tr><td>${pr(r)}${e(r.t)}<div class="s">${e(r.s.l)}, ${e(r.o.t)}</div></td><td>${ofS(r).map(p => `${e(p.t)} <span class="s">${e(p.w.join(', '))}</span>`).join('<br>')}</td></tr>`).join('')}</tbody></table>` : '<p>Aucun.</p>'}</section>
+    <section class="b"><h3>Sujets hors référencement (${S.length})</h3>${S.length ? `<table class="stack"><thead><tr><th>Sujet</th><th>Groupement</th><th class="num">Résultats</th></tr></thead><tbody>${S.map(p => `<tr><td>${e(p.t)}</td><td>${e(p.w.join(', '))}</td><td class="num">${(byP.get(p.id) || []).length}</td></tr>`).join('')}</tbody></table>` : '<p>Aucun.</p>'}</section>` : ''}
     <section class="b"><h3>Résultats déjà atteints selon la direction (${za.length})</h3>${za.length ? `<table><tbody>${za.map(r => `<tr><td>${e(r.t)}<div class="s">${e(r.o.t)}</div></td><td class="num">${of(r).length ? pl(of(r).length, 'projet ou action', 'projets et actions') : 'Aucun projet ni action'}</td></tr>`).join('')}</tbody></table>` : '<p>Aucun.</p>'}</section>
-    <section class="b"><h3>Projets et actions reliés à aucun résultat (${np.length})</h3>${np.length ? `<table><tbody>${np.map(p => `<tr><td>${tag(p)} ${e(p.t)}</td><td>${e(p.w.map(name).join(', ') || 'Sans porteur')}</td></tr>`).join('')}</tbody></table>` : '<p>Aucun.</p>'}</section>`;
+    <section class="b"><h3>Projets et actions reliés à aucun résultat (${np.length})</h3><p class="s">Aucun lien, ni avec le SDACR toutes priorités comprises, ni avec le Projet d’Établissement.</p>${np.length ? `<table><tbody>${np.map(p => `<tr><td>${tag(p)} ${e(p.t)}</td><td>${e(p.w.map(name).join(', ') || 'Sans groupement')}</td></tr>`).join('')}</tbody></table>` : '<p>Aucun.</p>'}</section>`;
   },
   adm() {
     const Q = [...D.entries()].filter(([, d]) => d.a !== 'v' && PM.has(d.p) && R.has(d.r)), w = Q.filter(([, d]) => !d.s).length;
     const lock = adm ? `<div class="demo row sp lock"><span>Modification déverrouillée. Elle se reverrouille quand vous quittez cet onglet.${CONFIG.motDePasse === 'a-changer' ? '<br><strong>Pensez à remplacer le mot de passe d’origine en tête du code du widget.</strong>' : ''}</span><button id="lk" data-x="lk">Verrouiller</button></div>`
       : `<form class="demo row sp lock" id="pf"><span><strong>Lecture seule.</strong> Saisissez le mot de passe pour modifier.${bad ? '<br><span class="st r" role="alert">Mot de passe incorrect.</span>' : ''}</span><span class="row"><input id="pw" type="password" autocomplete="off" aria-label="Mot de passe" placeholder="Mot de passe"><button class="pri" id="ul">Déverrouiller</button></span></form>`;
     const cf = (k, txt, yes) => `<strong>${txt}</strong><button id="y-${k}" class="pri" data-yes="${k}">${yes}</button><button id="no-${k}" data-x="non">Annuler</button>`;
-    const por = [...new Set([...P.flatMap(p => p.w), ...G.flatMap(g => g.mem)])].sort((a, b) => cmp(name(a), name(b))), agl = [...AG].sort((a, b) => cmp(a[1], b[1])), sp0 = P.filter(p => !p.w.length);
-    return lock + `<section><h2>Préparation</h2><p class="s">${SNAP ? `Atelier préparé le ${new Date(SNAP.d * 1000).toLocaleString('fr-FR', {dateStyle: 'short', timeStyle: 'short'})} : ${pl(P.length, 'projet ou action', 'projets et actions')}. ${SNAP.ign ? pl(SNAP.ign, 'ligne ignorée', 'lignes ignorées') + ' car ni PEPS ni AV. ' : ''}Préparez à nouveau si un projet ou un porteur change.` : 'La préparation relève les projets PEPS et AV, leurs porteurs et les liens de départ. Elle n’écrit que dans ' + CONFIG.tableGroupes + '.'}</p>
-      <div class="row" style="margin-top:12px">${G.length ? `<button id="prep" class="${SNAP ? '' : 'pri'}" data-x="prep">${SNAP ? 'Préparer à nouveau' : 'Préparer l’atelier'}</button>` : ''}<button id="ng" data-x="ng">Ajouter un groupe</button></div>${sp0.length ? `<details style="margin-top:10px"><summary style="cursor:pointer;padding:8px 0;color:var(--red)">${pl(sp0.length, 'projet ou action', 'projets et actions')} sans porteur : hors roulette</summary><ul>${sp0.map(p => `<li>${e(p.t)}</li>`).join('')}</ul></details>` : ''}</section>
+    const por = [...new Set([...P.flatMap(p => p.w), ...S.flatMap(p => p.w), ...G.flatMap(g => g.mem)])].sort((a, b) => cmp(name(a), name(b))), agl = [...AG].sort((a, b) => cmp(a[1], b[1])), sp0 = [...P, ...S].filter(p => !p.w.length);
+    return lock + `<section><h2>Préparation</h2><p class="s">${SNAP ? `Atelier préparé le ${new Date(SNAP.d * 1000).toLocaleString('fr-FR', {dateStyle: 'short', timeStyle: 'short'})} : ${pl(P.length, 'projet ou action', 'projets et actions')}${HASJ ? ', ' + pl(S.length, 'sujet') + ' hors référencement' : ''}. ${SNAP.ign ? pl(SNAP.ign, 'ligne ignorée', 'lignes ignorées') + ' car ni PEPS ni AV. ' : ''}Groupements lus dans ${e((SNAP.src || []).join(', puis '))}. Préparez à nouveau si un projet ou un groupement change.` : 'La préparation relève les projets PEPS et AV, leurs groupements et les liens de départ. Elle n’écrit que dans ' + CONFIG.tableGroupes + '.'}</p>
+      <div class="row" style="margin-top:12px">${G.length ? `<button id="prep" class="${SNAP ? '' : 'pri'}" data-x="prep">${SNAP ? 'Préparer à nouveau' : 'Préparer l’atelier'}</button>` : ''}<button id="ng" data-x="ng">Ajouter un groupe</button></div>${sp0.length ? `<details style="margin-top:10px"><summary style="cursor:pointer;padding:8px 0;color:var(--red)">${pl(sp0.length, 'élément')} sans groupement : hors roulette</summary><ul>${sp0.map(p => `<li>${e(p.t)}</li>`).join('')}</ul></details>` : ''}</section>
     <section class="b"><h3>Composition des groupes</h3>${G.length ? `<div class="row" style="margin-top:12px;align-items:end">${G.map(g => `<label class="s">Animateur, ${e(g.nom)}<br><select id="an-${g.id}" data-an="${g.id}"><option value="0">Choisir</option>${agl.map(([id, n]) => `<option value="${id}" ${g.anim === id ? 'selected' : ''}>${e(n)}</option>`).join('')}</select></label>`).join('')}<label class="s">Temps conseillé par projet<br><select id="dur">${[2, 3, 5, 7, 10].map(x => `<option value="${x}" ${G[0].temps === x ? 'selected' : ''}>${x} minutes</option>`).join('')}</select></label></div>
-      ${por.length ? `<table><thead><tr><th>Porteur</th><th class="num">Projets et actions</th><th class="num">Groupe</th></tr></thead><tbody>${por.map(x => `<tr><td><label for="gr-${x}">${e(name(x))}</label></td><td class="num">${mine(x).length}</td><td class="num"><select id="gr-${x}" data-gr="${x}" ${G.some(g => g.prj && g.por === x) ? 'disabled title="Ce porteur a la parole"' : ''}><option value="0">Absent</option>${G.map(g => `<option value="${g.id}" ${g.mem.includes(x) ? 'selected' : ''}>${e(g.nom)}</option>`).join('')}</select></td></tr>`).join('')}</tbody></table><p class="s" style="margin-top:8px">${G.map(g => `${e(g.nom)} : ${pl(g.mem.length, 'porteur')}, ${pl(new Set(g.mem.flatMap(x => mine(x).map(p => p.id))).size, 'projet ou action', 'projets et actions')}`).join('. ')}.</p>` : '<p class="s" style="margin-top:10px">Les porteurs s’afficheront après la préparation.</p>'}` : '<p style="margin-top:8px">Ajoutez un premier groupe.</p>'}</section>
+      ${por.length ? `<table><thead><tr><th>Groupement</th><th class="num">Projets et actions</th>${HASJ ? '<th class="num">Hors réf.</th>' : ''}<th class="num">Groupe</th></tr></thead><tbody>${por.map((x, i) => `<tr><td><label for="gr-${i}">${e(name(x))}</label></td><td class="num">${mine(x).length}</td>${HASJ ? `<td class="num">${mineS(x).length}</td>` : ''}<td class="num"><select id="gr-${i}" data-gr="${e(x)}" ${G.some(g => g.prj && g.por === x) ? 'disabled title="Ce groupement a la parole"' : ''}><option value="0">Absent</option>${G.map(g => `<option value="${g.id}" ${g.mem.includes(x) ? 'selected' : ''}>${e(g.nom)}</option>`).join('')}</select></td></tr>`).join('')}</tbody></table><p class="s" style="margin-top:8px">${G.map(g => `${e(g.nom)} : ${pl(g.mem.length, 'groupement')}, ${pl(new Set(g.mem.flatMap(x => mine(x).map(p => p.id))).size, 'projet ou action', 'projets et actions')}`).join('. ')}.</p>` : '<p class="s" style="margin-top:10px">Les groupements s’afficheront après la préparation.</p>'}` : '<p style="margin-top:8px">Ajoutez un premier groupe.</p>'}</section>
     <section class="b"><div class="row sp"><h3>${w ? pl(w, 'changement') + ' à valider' : 'Aucun changement en attente'}</h3><button id="all" data-x="all" class="pri" ${w ? '' : 'disabled'}>Tout accepter</button></div><p class="s">Refuser un retrait maintient le lien, refuser un ajout l’annule.</p>
       ${Q.length ? `<table class="stack"><thead><tr><th>Demande</th><th>Projet ou action</th><th>Résultat attendu</th><th>Décision</th></tr></thead><tbody>${Q.map(([id, d]) => { const p = PM.get(d.p), o = ori(p, d.r); return `<tr><td><span class="st ${d.a}">${d.a === 'a' ? 'Ajout' : 'Retrait'}</span></td><td>${tag(p)} ${e(p.t)}<div class="s">${e(p.w.map(name).join(', '))}</div></td><td>${e(R.get(d.r).t)}${d.a === 'r' ? `<div class="s">${o === 'E' ? 'Issu du séminaire EQDIR' : 'Proposé par le pilotage'}</div>` : ''}${d.m ? `<div class="s">Motif : ${e(d.m)}</div>` : ''}</td><td><div class="row">${['ok', 'no'].map(s => `<button id="${s}-${id}" data-d="${e(id)}" data-st="${s}" class="${d.s === s ? 'on' : ''}" aria-pressed="${d.s === s}">${s === 'ok' ? (d.s === s ? 'Accepté' : 'Accepter') : d.s === s ? 'Refusé' : 'Refuser'}</button>`).join('')}</div></td></tr>`; }).join('')}</tbody></table>` : ''}</section>
     ${adm && SNAP ? majView(w, cf) : ''}
@@ -349,40 +402,40 @@ const V = {
 function inRecap(p, r) { const c = r.s.c.eqdir; if (!c) return false; const tg = target(r.s.id, c) || CONFIG.tableProjets;
   return refs(r.s.raw[c][r.i], tg).some(f => f.txt ? norm(f.txt) === norm(p.t) : f.t === CONFIG.tableMEO ? MEO.all(p.id).some(l => l.id === f.id) : f.id === p.id); }
 function ecart() {
-  const a = [], x = [], ko = []; if (!MEO) return {a, x, ko};
-  D.forEach(d => { const p = PM.get(d.p), r = R.get(d.r); if (!p || !r) return; const on = linked(p, d.r), L = MEO.of(p.id), was = L.filter(l => l.k[r.s.id].includes(r.id)), oth = MEO.all(p.id).filter(l => !l.n && l.k[r.s.id].includes(r.id));
-    if (on && !was.length && !oth.length && !inRecap(p, r)) (MEO.sc[r.s.id] && L.length ? a : ko).push({p, r, on, l: L.slice(0, 1)});
+  const a = [], x = [], ko = []; if (!MEO || !SJ) return {a, x, ko};
+  D.forEach(d => { const p = PM.get(d.p), r = R.get(d.r); if (!p || !r) return; const on = linked(p, d.r), S0 = isS(p), L = S0 ? [SJ.L.get(p.id)].filter(Boolean) : MEO.of(p.id), sc = (S0 ? SJ : MEO).sc[r.s.id], was = L.filter(l => l.k[r.s.id].includes(r.id)), oth = S0 ? [] : MEO.all(p.id).filter(l => !l.n && l.k[r.s.id].includes(r.id));
+    if (on && !was.length && !oth.length && (S0 || !inRecap(p, r))) (sc && L.length ? a : ko).push({p, r, on, l: L.slice(0, 1)});
     if (!on && was.length) x.push({p, r, on, l: was});
-    if (!on && (oth.length || (!was.length && !MEO.sc[r.s.id] && p.l.get(d.r) === 'E'))) ko.push({p, r, on}); });
+    if (!on && (oth.length || (!was.length && !sc && p.l.get(d.r) === 'E'))) ko.push({p, r, on}); });
   return {a, x, ko};
 }
 function majView(w, cf) {
-  if (!MEO) return '<section class="b"><h3>Fin de réunion</h3><p>Lecture des liens actuels…</p></section>';
+  if (!MEO || !SJ) return '<section class="b"><h3>Fin de réunion</h3><p>Lecture des liens actuels…</p></section>';
   const {a, x, ko} = ecart(), N = a.length + x.length, ns = P.filter(p => !revu(p)).length, li = l => `<table><tbody>${l.map(([c, t, y]) => `<tr><td><span class="st ${c}">${t}</span></td><td>${e(y.p.t)}</td><td>${e(y.r.t)}</td></tr>`).join('')}</tbody></table>`;
   return `<section class="b"><h3>Fin de réunion : mettre à jour les tables Recap</h3>${rep ? `<p class="st ${rep.ko.length ? 'r' : 'v'}" style="margin-top:8px">${e(rep.t)}</p>${rep.ko.length ? `<ul>${rep.ko.map(t => `<li>${e(t)}</li>`).join('')}</ul>` : ''}` : ''}
-  ${N ? `<table><thead><tr><th>Table</th><th class="num">Liens à ajouter</th><th class="num">Liens à retirer</th></tr></thead><tbody>${STR.map(s => `<tr><td>${s.id}</td><td class="num">${a.filter(l => l.r.s === s).length}</td><td class="num">${x.filter(l => l.r.s === s).length}</td></tr>`).join('')}</tbody></table><details id="dt" ${det ? 'open' : ''} style="margin-top:10px"><summary style="cursor:pointer;padding:10px 0">Voir le détail</summary>${li([...a.map(y => ['a', 'Ajouter', y]), ...x.map(y => ['r', 'Retirer', y])])}</details>` : '<p style="margin-top:8px">Aucun lien à mettre à jour.</p>'}
+  ${N ? `<table><thead><tr><th>Table</th><th class="num">Liens à ajouter</th><th class="num">Liens à retirer</th></tr></thead><tbody>${STR.map(s => `<tr><td>${s.id}</td><td class="num">${a.filter(l => l.r.s === s && !isS(l.p)).length}</td><td class="num">${x.filter(l => l.r.s === s && !isS(l.p)).length}</td></tr>`).join('')}${HASJ ? `<tr><td>${CONFIG.tableSujets}</td><td class="num">${a.filter(l => isS(l.p)).length}</td><td class="num">${x.filter(l => isS(l.p)).length}</td></tr>` : ''}</tbody></table><details id="dt" ${det ? 'open' : ''} style="margin-top:10px"><summary style="cursor:pointer;padding:10px 0">Voir le détail</summary>${li([...a.map(y => ['a', 'Ajouter', y]), ...x.map(y => ['r', 'Retirer', y])])}</details>` : '<p style="margin-top:8px">Rien à mettre à jour.</p>'}
   ${ko.length ? `<p style="margin-top:10px;color:var(--red)">${pl(ko.length, 'lien ne pourra pas être mis à jour', 'liens ne pourront pas être mis à jour')} par le widget :</p>${li(ko.map(y => ['r', y.on ? 'À ajouter' : 'À retirer', y]))}` : ''}
   ${w ? `<p style="margin-top:10px;color:var(--red)">Acceptez ou refusez d’abord ${w > 1 ? 'les ' + w + ' changements' : 'le changement'} en attente.</p>` : ns && N ? `<p class="s" style="margin-top:10px">${pl(ns, 'projet ou action n’a pas été passé', 'projets et actions n’ont pas été passés')} en revue : les liens non traités restent inchangés.</p>` : ''}
-  <div class="row" style="margin-top:14px">${conf === 'maj' && N && !w ? cf('maj', `Confirmer la mise à jour de ${pl(N, 'lien')} ?`, 'Oui, mettre à jour') : `<button id="maj" class="pri" data-x="maj" ${N && !w ? '' : 'disabled'}>Mettre à jour les tables Recap</button>`}</div></section>`;
+  <div class="row" style="margin-top:14px">${conf === 'maj' && N && !w ? cf('maj', `Confirmer ${pl(N, 'modification')} ?`, 'Oui, mettre à jour') : `<button id="maj" class="pri" data-x="maj" ${N && !w ? '' : 'disabled'}>Mettre à jour les tables Recap</button>`}</div></section>`;
 }
 async function doMaj() {
-  await loadMeta(); await loadRecap(); await loadMeo(); await loadD(true); compute();
+  await loadMeta(); await loadRecap(); await loadMeo(); await loadSuj(); await loadD(true); compute();
   if ([...D.values()].some(d => d.a !== 'v' && !d.s && PM.has(d.p) && R.has(d.r))) throw new Error('un changement vient d’être saisi et attend votre décision');
-  const {a, x} = ecart(), F = new Map(), set = (l, s) => { const k = l.id + '|' + s; if (!F.has(k)) F.set(k, {l, s, v: new Set(l.k[s])}); return F.get(k).v; };
-  a.forEach(y => set(y.l[0], y.r.s.id).add(y.r.id)); x.forEach(y => y.l.forEach(l => set(l, y.r.s.id).delete(y.r.id)));
-  if (F.size) await write([...F.values()].map(f => ['UpdateRecord', CONFIG.tableMEO, f.l.id, {[MEO.sc[f.s]]: f.v.size ? ['L', ...f.v] : null}]));
+  const {a, x} = ecart(), F = new Map(), set = (l, s, h) => { const k = !!h + '|' + l.id + '|' + s; if (!F.has(k)) F.set(k, {l, s, h, v: new Set(l.k[s])}); return F.get(k).v; };
+  a.forEach(y => set(y.l[0], y.r.s.id, isS(y.p)).add(y.r.id)); x.forEach(y => y.l.forEach(l => set(l, y.r.s.id, isS(y.p)).delete(y.r.id)));
+  if (F.size) await write([...F.values()].map(f => ['UpdateRecord', f.h ? CONFIG.tableSujets : CONFIG.tableMEO, f.l.id, {[(f.h ? SJ : MEO).sc[f.s]]: f.v.size ? ['L', ...f.v] : null}]));
   // contrôle : les tables Recap reflètent-elles bien les changements ?
-  await loadMeo(); await loadRecap(); const ko = [];
-  [...a, ...x].forEach(y => { const r = R.get(y.r.k); if (r && inRecap(y.p, r) !== y.on) ko.push(`${y.p.t} / ${r.t}`); });
+  await loadMeo(); await loadRecap(); await loadSuj(); const ko = [];
+  [...a, ...x].filter(y => !isS(y.p)).forEach(y => { const r = R.get(y.r.k); if (r && inRecap(y.p, r) !== y.on) ko.push(`${y.p.t} / ${r.t}`); });
   compute(); rep = {t: `Mise à jour faite à ${new Date().toLocaleTimeString('fr-FR', {hour: '2-digit', minute: '2-digit'})} : ${pl(a.length, 'lien ajouté', 'liens ajoutés')}, ${pl(x.length, 'lien retiré', 'liens retirés')}.${ko.length ? ' Les tables Recap n’affichent pas encore ces liens :' : ' Tables Recap contrôlées.'}`, ko};
 }
 
 /* ---------- rendu ---------- */
 function draw() {
   stale = false; const a = document.activeElement, id = a && a.id, ty = a && a.tagName === 'INPUT' ? {v: a.value, s: a.selectionStart} : null, own = !!(ty && m.contains(a));
-  $('id').innerHTML = me && ready ? `<span>${me === 'obs' ? 'Observateur' : e(name(me))}</span><button class="who" id="chg" data-x="chg">Changer</button>` : '';
+  $('id').innerHTML = me && ready ? `<span>${me === 'obs' ? 'Observateur' : e(isAn(myG()) ? 'Animateur, ' + myG().nom : grpMe())}</span><button class="who" id="chg" data-x="chg">Changer</button>` : '';
   const admin = v === 'adm', ban = PB.length ? `<div class="ban"><strong>À corriger dans Grist :</strong><ul>${PB.map(x => `<li>${e(x)}</li>`).join('')}</ul></div>` : '';
-  m.innerHTML = ban + (!me && !admin && ready && G.length ? V.who() : V[v]());
+  m.innerHTML = ban + (!me && ['rou', 'moi', 'hr'].includes(v) && ready && G.length ? V.who() : V[v]());
   if (admin && !adm) m.querySelectorAll('button,select').forEach(x => { if (!x.closest('.lock')) x.disabled = true; });
   document.querySelectorAll('nav button').forEach(b => b.dataset.v === v ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current'));
   const n = id && $(id); if (n) { if (own && n.tagName === 'INPUT') { n.value = ty.v; } n.focus({preventScroll: true}); if (own && n.setSelectionRange) try { n.setSelectionRange(ty.s, ty.s); } catch (x) {} } tick();
@@ -417,30 +470,32 @@ const split = r => { const i = r.lastIndexOf('|'); return {strat: r.slice(0, i),
 async function decide(p, r, a) {
   await loadD(); const d = D.get(dk(p.id, r)), T = CONFIG.tableDecisions;
   if (a === 'u') { if (d) await write(d.ids.map(i => ['RemoveRecord', T, i])); return; }
-  const f = rec({prj: p.id, ...split(r), ori: OL[ori(p, r)], dec: TX[a], aut: moi(), date: now(), val: null});
+  const f = rec({...(isS(p) ? {prj: 0, suj: +p.id.slice(1)} : {prj: p.id}), ...split(r), ori: OL[ori(p, r)], dec: TX[a], aut: moi(), date: now(), val: null});
   await write(d ? [['UpdateRecord', T, d.ids[d.ids.length - 1], f]] : [['AddRecord', T, null, f]]);
 }
 async function draft(issue) { // clôt le tour en cours (T terminé, P passé) puis tire le suivant ; issue vide : premier tirage
-  await loadG(); const g = myG(); if (!g || g.anim !== +me) throw new Error('seul l’animateur lance la roulette');
+  await loadG(); const g = myG(); if (!isAn(g)) throw new Error('seul l’animateur lance la roulette');
   if (!issue && g.prj) return; const f = {};
-  if (issue && g.prj) { g.his = [...g.his, {w: g.por, p: g.prj, s: issue, d: Math.min(el(g), 3600)}]; f.his = JSON.stringify(g.his); g.prj = 0; g.por = 0; }
-  const E = elig(g); f.por = 0; f.prj = 0; f.deb = null;
-  if (E.length && issue !== 'P') { const w = E[Math.floor(Math.random() * E.length)], L = left(w); f.por = w; f.prj = L[Math.floor(Math.random() * L.length)].id; f.deb = Math.round(now()); }
+  if (issue && g.prj) { g.his = [...g.his, {w: g.por, p: g.prj, s: issue, d: Math.min(el(g), 3600)}]; f.his = JSON.stringify(g.his); g.prj = 0; g.por = ''; }
+  const E = elig(g); f.por = ''; f.prj = 0; if (GC.suj) f.suj = 0; f.deb = null;
+  if (E.length && issue !== 'P') { const w = E[Math.floor(Math.random() * E.length)], L = pool(g, w), x = L[Math.floor(Math.random() * L.length)]; f.por = w; if (isS(x)) f.suj = +x.id.slice(1); else f.prj = x.id; f.deb = Math.round(now()); }
   await write([upG(g, f)]);
 }
 const yes = {
   maj: () => act(doMaj),
-  raz: () => act(async () => { const raw = await api.fetchTable(CONFIG.tableDecisions); const a = G.map(g => upG(g, {his: '', por: 0, prj: 0, deb: null, aff: ''})); if (raw.id.length) a.push(['BulkRemoveRecord', CONFIG.tableDecisions, raw.id]); await write(a); rep = null; }, 'Atelier remis à zéro. Préparez-le à nouveau avant la réunion.')
+  raz: () => act(async () => { const raw = await api.fetchTable(CONFIG.tableDecisions); const a = G.map(g => upG(g, {his: '', por: '', prj: 0, ...(GC.suj ? {suj: 0} : {}), deb: null, aff: ''})); if (raw.id.length) a.push(['BulkRemoveRecord', CONFIG.tableDecisions, raw.id]); await write(a); rep = null; }, 'Atelier remis à zéro. Préparez-le à nouveau avant la réunion.')
 };
 document.addEventListener('click', ev => {
   const b = ev.target.closest('button'); if (!b || b.disabled || !ready) return; const d = b.dataset;
   if (d.v) { if (d.v !== v) { adm = bad = false; conf = null; } v = d.v; pick = null; clearTimeout(spin); spin = 0; return draw(); }
   if (busy) return;
-  if (d.me) { me = d.me; store.set(me); v = 'rou'; return draw(); }
+  if (d.me) { me = d.me; store.set(me); agrp = ''; hrG = null; return draw(); }
   if (d.doc !== undefined) { doc = d.doc; open = null; return draw(); }
-  if (d.a) { const p = PM.get(+d.p); if (d.a === 'a') { pick = null; q = ''; } return void act(() => decide(p, d.r, d.a)); }
-  if (d.pick) { pick = pick === +d.pick ? null : +d.pick; q = ''; draw(); if (pick !== null) $('q').focus(); return; }
+  if (d.a) { const p = PM.get(pid(d.p)); if (d.a === 'a') { pick = null; q = ''; } return void act(() => decide(p, d.r, d.a)); }
+  if (d.pick) { pick = pick === pid(d.pick) ? null : pid(d.pick); q = ''; draw(); if (pick !== null) $('q').focus(); return; }
   if (d.open) { open = open === d.open ? null : d.open; return draw(); }
+  if (d.md) { mdoc = d.md; open = null; full = {}; return draw(); }
+  if (d.full) { full[d.full] = !full[d.full]; return draw(); }
   if (d.g) { gid = +d.g; rot = 0; return draw(); }
   if (d.yes) { conf = null; return void yes[d.yes](); }
   if (d.d) { const x = D.get(d.d); return void act(() => write(x.ids.map(i => ['UpdateRecord', CONFIG.tableDecisions, i, rec({val: x.s === d.st ? null : d.st === 'ok' ? 'Accepté' : 'Refusé'})]))); }
@@ -450,21 +505,23 @@ document.addEventListener('click', ev => {
     ng: () => act(() => write([['AddRecord', CONFIG.tableGroupes, null, {[GC.nom]: 'Groupe ' + (G.length + 1), [GC.temps]: 3}]])),
     prep: () => act(async () => { const s = await buildSnap(), f = [...G].sort((a, b) => a.id - b.id); await write(f.map((g, i) => upG(g, {aff: i ? '' : JSON.stringify(s)}))); await loadAgents(); }, 'Atelier préparé.'),
     all: () => act(() => write([...D.values()].filter(x => x.a !== 'v' && !x.s).flatMap(x => x.ids.map(i => ['UpdateRecord', CONFIG.tableDecisions, i, rec({val: 'Accepté'})])))),
-    cp() { const t = os().map(o => { const l = ofO(o); return `${o.t} (${o.s.l}) : ${l.length} au total, ${nb(l, 'PEPS')} PEPS et ${nb(l, 'AV')} AV, ${o.r.filter(r => r.at).length}/${o.r.length} résultats atteints` + o.r.filter(orph).map(r => `\n  - Sans projet ni action : ${r.t} [${SU.has(r.k) ? SU.get(r.k).t : 'À décider'}]`).join(''); }).join('\n');
+    cp() { const t = os().map(o => { const l = ofO(o), hs = new Set(o.r.flatMap(ofS)).size; return `${o.t} (${o.s.l}) : ${l.length + hs} au total, ${nb(l, 'PEPS')} PEPS, ${nb(l, 'AV')} AV${hs ? ', ' + hs + ' hors référencement' : ''}, ${o.r.filter(r => r.at).length}/${o.r.length} résultats atteints` + o.r.filter(orph).map(r => `\n  - Sans projet ni action : ${r.t} [${SU.has(r.k) ? SU.get(r.k).t : 'À décider'}]`).join('') + o.r.filter(ora).map(r => `\n  - Seulement hors référencement : ${r.t} [${ofS(r).map(p => p.t).join(', ')}]`).join(''); }).join('\n') + (S.length ? '\n\nSujets hors référencement\n' + S.map(p => `- ${p.t} (${p.w.join(', ')})`).join('\n') : '');
       const old = () => { const a = document.createElement('textarea'); a.value = t; document.body.append(a); a.select(); const ok = document.execCommand('copy'); a.remove(); toast(ok ? 'Synthèse copiée.' : 'La copie a été refusée par le navigateur.', !ok); };
       navigator.clipboard ? navigator.clipboard.writeText(t).then(() => toast('Synthèse copiée.'), old) : old(); }
   };
   if (X[d.x]) X[d.x]();
 });
-document.addEventListener('submit', ev => { ev.preventDefault(); if (ev.target.id !== 'pf') return; adm = $('pw').value === CONFIG.motDePasse; bad = !adm; $('pw').value = ''; draw(); if (bad) $('pw').focus(); else loadRecap().then(loadMeo).then(() => { compute(); if (v === 'adm') softDraw(); }, x => toast('Lecture impossible : ' + (x.message || x), true)); });
+document.addEventListener('submit', ev => { ev.preventDefault(); if (ev.target.id !== 'pf') return; adm = $('pw').value === CONFIG.motDePasse; bad = !adm; $('pw').value = ''; draw(); if (bad) $('pw').focus(); else loadRecap().then(loadMeo).then(loadSuj).then(() => { compute(); if (v === 'adm') softDraw(); }, x => toast('Lecture impossible : ' + (x.message || x), true)); });
 document.addEventListener('change', ev => {
   const t = ev.target, d = t.dataset; if (t.tagName === 'SELECT') t.blur();
   if (d.s) { const s = SU.get(d.s), T = CONFIG.tableDecisions, x = t.value; return void act(() => write([s ? ['UpdateRecord', T, s.id, rec({suite: x, aut: moi(), date: now()})] : ['AddRecord', T, null, rec({...split(d.s), suite: x, aut: moi(), date: now()})]])); }
   if (d.m) { const x = D.get(d.m), tx = t.value.trim(); if (x && tx !== x.m) { x.m = tx; write(x.ids.map(i => ['UpdateRecord', CONFIG.tableDecisions, i, rec({motif: tx})])).catch(y => toast('Échec : ' + (y.message || y), true)); } return; }
+  if (t.id === 'hrg') { hrG = t.value; return draw(); }
+  if (t.id === 'ag') { agrp = t.value; pick = null; return draw(); }
   if (!adm) return;
   if (d.an) return void act(() => write([upG(G.find(g => g.id === +d.an), {anim: +t.value})]));
   if (t.id === 'dur') return void act(() => write(G.map(g => upG(g, {temps: +t.value}))));
-  if (d.gr) { const w = +d.gr, to = +t.value; act(() => write(G.filter(g => g.mem.includes(w) !== (g.id === to)).map(g => { const l = g.id === to ? [...g.mem, w] : g.mem.filter(x => x !== w); return upG(g, {mem: l.length ? ['L', ...l] : null}); }))); }
+  if (d.gr) { const w = d.gr, to = +t.value; act(() => write(G.filter(g => g.mem.includes(w) !== (g.id === to)).map(g => { const l = g.id === to ? [...g.mem, w] : g.mem.filter(x => x !== w); return upG(g, {mem: l.join('; ')}); }))); }
 });
 document.addEventListener('input', ev => { if (ev.target.id === 'q') { q = ev.target.value; $('opts').innerHTML = opts(PM.get(pick)); } });
 document.addEventListener('toggle', ev => { if (ev.target.id === 'dt') det = ev.target.open; }, true);
@@ -476,8 +533,8 @@ grist.ready({requiredAccess: 'full'});
   try {
     const l = await api.listTables(), miss = [CONFIG.tableGroupes, CONFIG.tableDecisions].filter(t => !l.includes(t));
     if (miss.length) { m.innerHTML = `<div class="ban"><strong>Table introuvable dans ce document :</strong> ${miss.map(e).join(', ')}. Créez-la puis rechargez la page.</div>`; return; }
-    await loadMeta(); await loadG(true); await loadD(true); await loadRecap(); await loadAgents(); checkTables(); compute(); watch(true);
-    if (me && me !== 'obs' && !AG.has(+me)) me = null; ready = true; draw();
+    HASJ = l.includes(CONFIG.tableSujets); await loadMeta(); await loadG(true); await loadD(true); await loadRecap(); await loadAgents(); checkTables(); compute(); watch(true);
+    if (me && me !== 'obs' && !myG()) me = null; ready = true; draw();
     setInterval(tick, 1000); (function loop() { setTimeout(async () => { if (!document.hidden) await poll(); loop(); }, CONFIG.rafraichissement * (.85 + Math.random() * .3)); })();
     let t; grist.onRecords(() => { clearTimeout(t); t = setTimeout(() => poll(), 100); });  // immédiat si le widget est rattaché à Atelier_Groupes
   } catch (x) { m.innerHTML = `<div class="ban"><strong>Lecture impossible :</strong> ${e(x.message || x)}. Vérifiez que le widget a l’accès complet au document.</div>`; }
