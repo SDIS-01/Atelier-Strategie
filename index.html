@@ -97,7 +97,7 @@ header button.who{background:#84101a;border-color:#fff;color:#fff}
    CONFIGURATION
    ========================================================= */
 const CONFIG = {
-  motDePasse: 'Sdis01GPTN*',            // mot de passe de l'onglet Administration : À REMPLACER
+  motDePasse: 'a-changer',            // mot de passe de l'onglet Administration : À REMPLACER
   tableGroupes: 'Atelier_Groupes',
   tableDecisions: 'Atelier_Decisions',
   tableSujets: 'Sujets_EQDIR',        // sujets hors référencement (facultative)
@@ -359,8 +359,7 @@ const V = {
     return `<div class="row sp"><div><h2>${e(h2)}</h2><p class="s">${e(g.nom)}, ${g.anim ? 'animé par ' + e(agent(g.anim)) : 'animateur non renseigné'}. ${act.length && !p && !spin ? 'Tour ' + (Math.min(...act.map(w => turns(w, x))) + 1) + '. ' : ''}Reste ${rt} après celui-ci.</p></div>${ch}</div>`.replace(p || spin ? '\u0000' : ' après celui-ci', '') + `
     <div class="rl"><div>${wheel(g)}${an && !g.prj && !spin ? `<button id="go" class="pri go" data-x="go" ${rest ? '' : 'disabled'}>Lancer la roulette</button>` : ''}</div><div id="now">${p ? `${mi || !an ? `<div class="say ${mi ? '' : 'o'}"><p>${mi ? 'C’est à vous' : e(name(g.por)) + ' présente'}</p>${mi ? 'Présentez ' + (isS(p) ? 'le sujet' : 'le projet') + ', échangez avec le groupe, puis enregistrez vos choix.' : 'Écoutez et réagissez. Le groupement enregistre ses choix sur son poste.'}</div>` : ''}
       <div class="row sp" style="margin-bottom:14px"><div><span class="tm" id="tm">0:00</span> <span class="s">sur ${mn(g.temps * 60)}</span></div>${an ? '<button id="sk" data-x="sk">Passer son tour</button>' : ''}</div>${card(p)}${an ? `<button id="nx" class="pri go" data-x="nx" ${t ? 'disabled' : ''}>${t ? 'Encore ' + pl(t, 'résultat') + ' à traiter' : rest ? 'Terminé, relancer la roulette' : 'Terminer'}</button>` : ''}`
-      : `<div class="emp"><h3>${spin ? 'Qui va présenter ?' : rest ? (an ? 'La roulette choisit un groupement, puis un de ses ' + (np ? 'projets' : 'sujets') : 'Le groupement et son ' + (np ? 'projet' : 'sujet') + ' s’afficheront ici') : M.length ? 'Tout a été examiné' : 'Aucun membre'}</h3><p>${spin ? '' : rest ? '' : M.length ? 'Rendez-vous dans la vue collective.' : 'Composez le groupe dans l’onglet Administration.'}</p></div>`}</div></div>
-    ${M.length ? `<section class="b"><h3>Temps de parole du groupe</h3><table><thead><tr><th>Groupement</th><th class="num">Passés</th><th class="num">Restants</th><th class="num">Temps</th></tr></thead><tbody>${M.map(w => `<tr><td>${p && g.por === w ? '<strong>' + e(name(w)) + '</strong>' : e(name(w))}</td><td class="num">${[...mine(w), ...mineS(w)].filter(x => passed(x.id)).length}</td><td class="num">${[...mine(w), ...mineS(w)].filter(x => !passed(x.id)).length}</td><td class="num">${mn(tps(w))}</td></tr>`).join('')}</tbody></table></section>` : ''}`;
+      : `<div class="emp"><h3>${spin ? 'Qui va présenter ?' : rest ? (an ? 'La roulette choisit un groupement, puis un de ses ' + (np ? 'projets' : 'sujets') : 'Le groupement et son ' + (np ? 'projet' : 'sujet') + ' s’afficheront ici') : M.length ? 'Tout a été examiné' : 'Aucun membre'}</h3><p>${spin ? '' : rest ? '' : M.length ? 'Rendez-vous dans la vue collective.' : 'Composez le groupe dans l’onglet Administration.'}</p></div>`}</div></div>`;
   },
   moi() {
     if (!SNAP) return notReady(); if (me === 'obs') return '<div class="emp"><h3>Vous êtes en mode observateur</h3><p>Changez de poste en haut à droite pour voir vos projets.</p></div>';
