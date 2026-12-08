@@ -79,14 +79,15 @@ header button.who{background:#84101a;border-color:#fff;color:#fff}
 .lgd{display:flex;flex-wrap:wrap;gap:6px 20px;font-size:14px;color:var(--soft);margin:6px 0 12px}.lgd i{display:inline-block;width:14px;height:14px;border-radius:3px;margin-right:7px;vertical-align:-2px}i.PEPS{background:#1f5a9e;color:#fff}i.AV{background:#4fa3e0;color:#10263c}i.HR{background:#e88a1a;color:#2b1800}
 .br{display:grid;grid-template-columns:minmax(0,330px) minmax(0,1fr);gap:20px;align-items:center;width:100%;text-align:left;border:0;border-radius:0;padding:10px 6px;font-weight:700}.br[aria-expanded=true]{background:var(--zone)}.bb{display:flex;align-items:center;gap:2px;border-left:2px solid var(--ink);padding-block:4px}.bb i{height:34px;display:grid;place-items:center;font-style:normal;font-size:14px;overflow:hidden}.bb i:last-of-type{border-radius:0 4px 4px 0}.bb b{font-size:26px;line-height:1;margin-left:12px}
 .bd{list-style:none;margin:0;padding:4px 12px 14px 356px;background:var(--zone)}.bd li{padding:8px 0;border-top:1px solid var(--line)}.bd li:first-child{border:0}
-.li{list-style:none;margin:0;padding:0}.li li{padding:12px 14px;border:1px solid var(--line);border-left:6px solid #c8202c;margin-top:8px;border-radius:0 6px 6px 0}.li .orl{border-left-color:#e88a1a;background:#fff1de}.li .orl b{color:var(--or);font-size:14px}.more{margin-top:12px}
+.lb{display:flex;gap:16px;justify-content:space-between;align-items:center;width:100%;text-align:left;border:0;background:none;padding:12px 14px}.lb .act{flex:none;font-weight:700;color:var(--red);text-decoration:underline}.li .pick{padding:0 14px 14px;margin:0}.done{position:sticky;top:8px;z-index:3;background:#e2f1e7;border:1px solid #22663f;border-radius:8px;padding:10px 16px;margin-bottom:16px}@media(max-width:600px){.lb{flex-direction:column;align-items:flex-start;gap:4px}}
+.li{list-style:none;margin:0;padding:0}.li>li{padding:0;border:1px solid var(--line);border-left:6px solid #c8202c;margin-top:8px;border-radius:0 6px 6px 0}.li .orl{border-left-color:#e88a1a;background:#fff1de}.li .orl b{color:var(--or);font-size:14px}.more{margin-top:12px}
 @media(max-width:700px){.br{grid-template-columns:minmax(0,1fr);gap:6px}.bd{padding-left:12px}}
 .pr{font-weight:700;font-size:13px;margin-right:6px}.pr.P1{color:#b01722}.pr.P2{color:#8a5a00}.pr.P3{color:#4b6474}
 </style>
 </head>
 <body>
 <header><div class="wrap"><div class="row sp"><h1>Atelier stratégie</h1><div class="row" id="id"></div></div>
-<nav aria-label="Vues"><button data-v="rou">Roulette</button><button data-v="moi">Mes projets</button><button data-v="hr">Hors référencement</button><button data-v="mur">Vue collective</button><button data-v="fin">Restitution</button><button data-v="adm">Administration</button></nav></div></header>
+<nav aria-label="Vues"><button data-v="rou">Roulette</button><button data-v="moi">Mes projets</button><button data-v="mur">Vue collective</button><button data-v="adm">Administration</button></nav></div></header>
 <main class="wrap" id="m"><p>Chargement…</p></main>
 <div id="toast" role="status" hidden></div>
 <script>
@@ -94,7 +95,7 @@ header button.who{background:#84101a;border-color:#fff;color:#fff}
    CONFIGURATION
    ========================================================= */
 const CONFIG = {
-  motDePasse: 'Sdis01GPTN*',            // mot de passe de l'onglet Administration : À REMPLACER
+  motDePasse: 'a-changer',            // mot de passe de l'onglet Administration : À REMPLACER
   tableGroupes: 'Atelier_Groupes',
   tableDecisions: 'Atelier_Decisions',
   tableSujets: 'Sujets_EQDIR',        // sujets hors référencement (facultative)
@@ -113,7 +114,7 @@ const CONFIG = {
             prj: ['Projet_En_Cours'], suj: ['Sujet_En_Cours'], deb: ['Debut_Tour'], aff: ['Affichage'], his: ['Historique']},
   sujets: {lab: ['Sujet'], grp: ['Groupement', 'Groupement_Porteur', 'Groupement_Pilote']},
   decisions: {prj: ['Projet'], suj: ['Sujet'], strat: ['Strategie'], rid: ['ID_Resultat'], ori: ['Origine'], dec: ['Decision'], motif: ['Motif'],
-              aut: ['Auteur'], date: ['Date_Decision'], val: ['Validation'], suite: ['Suite']},
+              aut: ['Auteur'], date: ['Date_Decision'], val: ['Validation']},
   rafraichissement: 3000              // en millisecondes
 };
 
@@ -135,14 +136,13 @@ let tt; const toast = (t, err) => { const x = $('toast'); x.textContent = t; x.c
 const api = grist.docApi, write = a => api.applyUserActions(a);
 
 /* ---------- état ---------- */
-let META = null, STR = [], R = new Map(), O = [], AG = new Map(), G = [], D = new Map(), SU = new Map(), P = [], S = [], PM = new Map(), SJ = null, HASJ = false, SNAP = null, MEO = null;
+let META = null, STR = [], R = new Map(), O = [], AG = new Map(), G = [], D = new Map(), P = [], S = [], PM = new Map(), SJ = null, HASJ = false, SNAP = null, MEO = null;
 let GC = {}, DC = {}, PB = [];                         // colonnes des tables d'atelier, problèmes de structure
 let byR = new Map(), byP = new Map();                  // liens retenus, par résultat et par projet
 let me = store.get(), v = 'rou', gid = null, doc = '', open = null, pick = null, q = '', adm = false, bad = false, conf = null, rep = null, det = false;
 let agrp = '';                                        // groupement que l'animateur représente aussi (facultatif)
 let spin = 0, rot = 0, tour = {}, t0 = {}, busy = false, stale = false, sigG = '', sigD = '', ready = false, info = null;
-let mdoc = null, full = {};                          // vue collective : document affiché, listes dépliées
-let hrG = null;                                       // filtre de l'onglet Hors référencement
+let mdoc = null, full = {}, asc = null, aq = '', last = null;                          // vue collective : document affiché, listes dépliées
 const isS = p => p.n === 'HR', pid = x => /^s/.test(x) ? x : +x, HR = 'Hors référencement';
 const rk = (s, i) => s + '|' + i, dk = (p, r) => p + '|' + r;
 const ORI = {E: 'Identifiés au séminaire EQDIR', C: 'Proposés en complément par le pilotage', A: 'Ajoutés pendant l’atelier'};
@@ -220,10 +220,10 @@ async function loadG(force) {
 }
 async function loadD(force) {
   const raw = await api.fetchTable(CONFIG.tableDecisions), s = JSON.stringify(raw); if (s === sigD && !force) return false; sigD = s;
-  DC = cols(raw, CONFIG.decisions); D = new Map(); SU = new Map(); const g = (k, i) => DC[k] ? raw[DC[k]][i] : null;
+  DC = cols(raw, CONFIG.decisions); D = new Map(); const g = (k, i) => DC[k] ? raw[DC[k]][i] : null;
   raw.id.forEach((id, i) => { const r = rk(g('strat', i), g('rid', i)), pj = g('prj', i) || 0, sj = g('suj', i) || 0, p = sj ? 's' + sj : pj;
     if (sj && !g('dec', i)) return;
-    if (!p) { if (g('suite', i)) SU.set(r, {id, t: String(g('suite', i))}); return; }
+    if (!p) return;
     const a = {valide: 'v', retire: 'r', ajoute: 'a'}[norm(g('dec', i))]; if (!a) return; const k = dk(p, r), old = D.get(k), val = norm(g('val', i));
     D.set(k, {ids: [...(old ? old.ids : []), id], p, r, a, o: OI[norm(g('ori', i))] || 'A', m: String(g('motif', i) || ''), s: val === 'accepte' ? 'ok' : val === 'refuse' ? 'no' : ''}); });
   return true;
@@ -332,6 +332,15 @@ function wheel(g) {
 const notReady = () => `<div class="emp"><h3>L’atelier n’est pas encore ouvert</h3><p>L’administrateur doit composer les groupes et préparer l’atelier dans l’onglet Administration.</p></div>`;
 
 /* ---------- vues ---------- */
+// vue collective : relier un résultat à un projet (asc = 'r' + résultat) ou un projet à un résultat (asc = 'p' + projet)
+function ascOpts() {
+  const w = aq.split(/\s+/).map(norm).filter(Boolean), ok = t => w.every(x => norm(t).includes(x)), k = asc.slice(1); let l;
+  if (asc[0] === 'r') l = P.filter(p => !linked(p, k) && ok(p.t + ' ' + p.n + ' ' + p.w.join(' '))).map(p => `<button data-lp="${p.id}" data-lr="${e(k)}">${tag(p)} ${e(p.t)} <span class="s">${e(p.w.join(', '))}</span></button>`);
+  else { const p = PM.get(pid(k)); l = [...R.values()].filter(x => !x.hid && !linked(p, x.k) && ok(x.t + ' ' + x.o.t + ' ' + x.s.l)).map(x => `<button data-lp="${p.id}" data-lr="${e(x.k)}">${pr(x)}${e(x.t)}${at(x)}<span class="s" style="display:block">${e(x.s.l0)}, ${e(x.o.t)}</span></button>`); }
+  return l.join('') || '<p class="s" style="padding:12px;margin:0">Rien ne correspond.</p>';
+}
+const ascBox = k => asc !== k ? '' : `<div class="pick"><input id="aq" type="search" aria-label="Rechercher" placeholder="${k[0] === 'r' ? 'Rechercher un projet, une action ou un groupement' : 'Rechercher un résultat ou une orientation'}" value="${e(aq)}"><div class="opts" id="aopts">${ascOpts()}</div></div>`;
+const ascBtn = (k, h, t) => `<button class="lb" id="as-${e(k)}" data-asc="${e(k)}" aria-expanded="${asc === k}"><span>${h}</span><span class="act">${asc === k ? 'Fermer' : t}</span></button>${ascBox(k)}`;
 const V = {
   who() {
     return `<h2>Quel est votre groupement ?</h2><p class="s">Choisissez votre groupement, ou votre rôle d’animateur : le widget affichera votre groupe et vos projets.</p>${G.map(g => `<section class="b"><h3>${e(g.nom)}</h3><div class="names">${g.mem.map((x, i) => `<button id="w-${g.id}-${i}" data-me="${e('g:' + x)}">${e(x)}</button>`).join('')}<button id="wa-${g.id}" data-me="a:${g.id}" style="border-color:var(--red)"><strong>Animateur</strong>${g.anim ? ' <span class="s">' + e(agent(g.anim)) + '</span>' : ''}</button></div></section>`).join('')}
@@ -345,41 +354,25 @@ const V = {
     return `<div class="row sp"><div><h2>${e(h2)}</h2><p class="s">${e(g.nom)}, ${g.anim ? 'animé par ' + e(agent(g.anim)) : 'animateur non renseigné'}. ${act.length && !p && !spin ? 'Tour ' + (Math.min(...act.map(w => turns(w, x))) + 1) + '. ' : ''}Reste ${rt} après celui-ci.</p></div>${ch}</div>`.replace(p || spin ? '\u0000' : ' après celui-ci', '') + `
     <div class="rl"><div>${wheel(g)}${an && !g.prj && !spin ? `<button id="go" class="pri go" data-x="go" ${rest ? '' : 'disabled'}>Lancer la roulette</button>` : ''}</div><div id="now">${p ? `${mi || !an ? `<div class="say ${mi ? '' : 'o'}"><p>${mi ? 'C’est à vous' : e(name(g.por)) + ' présente'}</p>${mi ? 'Présentez ' + (isS(p) ? 'le sujet' : 'le projet') + ', échangez avec le groupe, puis enregistrez vos choix.' : 'Écoutez et réagissez. Le groupement enregistre ses choix sur son poste.'}</div>` : ''}
       <div class="row sp" style="margin-bottom:14px"><div><span class="tm" id="tm">0:00</span> <span class="s">sur ${mn(g.temps * 60)}</span></div>${an ? '<button id="sk" data-x="sk">Passer son tour</button>' : ''}</div>${card(p)}${an ? `<button id="nx" class="pri go" data-x="nx" ${t ? 'disabled' : ''}>${t ? 'Encore ' + pl(t, 'résultat') + ' à traiter' : rest ? 'Terminé, relancer la roulette' : 'Terminer'}</button>` : ''}`
-      : `<div class="emp"><h3>${spin ? 'Qui va présenter ?' : rest ? (an ? 'La roulette choisit un groupement, puis un de ses ' + (np ? 'projets' : 'sujets') : 'Le groupement et son ' + (np ? 'projet' : 'sujet') + ' s’afficheront ici') : M.length ? 'Tout a été examiné' : 'Aucun membre'}</h3><p>${spin ? '' : rest ? 'Aucun groupement ne repasse avant que les autres aient parlé, tant qu’il leur en reste.' : M.length ? 'Rendez-vous dans la vue collective.' : 'Composez le groupe dans l’onglet Administration.'}</p></div>`}</div></div>
+      : `<div class="emp"><h3>${spin ? 'Qui va présenter ?' : rest ? (an ? 'La roulette choisit un groupement, puis un de ses ' + (np ? 'projets' : 'sujets') : 'Le groupement et son ' + (np ? 'projet' : 'sujet') + ' s’afficheront ici') : M.length ? 'Tout a été examiné' : 'Aucun membre'}</h3><p>${spin ? '' : rest ? '' : M.length ? 'Rendez-vous dans la vue collective.' : 'Composez le groupe dans l’onglet Administration.'}</p></div>`}</div></div>
     ${M.length ? `<section class="b"><h3>Temps de parole du groupe</h3><table><thead><tr><th>Groupement</th><th class="num">Passés</th><th class="num">Restants</th><th class="num">Temps</th></tr></thead><tbody>${M.map(w => `<tr><td>${p && g.por === w ? '<strong>' + e(name(w)) + '</strong>' : e(name(w))}</td><td class="num">${[...mine(w), ...mineS(w)].filter(x => passed(x.id)).length}</td><td class="num">${[...mine(w), ...mineS(w)].filter(x => !passed(x.id)).length}</td><td class="num">${mn(tps(w))}</td></tr>`).join('')}</tbody></table></section>` : ''}`;
   },
   moi() {
     if (!SNAP) return notReady(); if (me === 'obs') return '<div class="emp"><h3>Vous êtes en mode observateur</h3><p>Changez de poste en haut à droite pour voir vos projets.</p></div>';
     const g0 = myG(), sel = isAn(g0) ? `<label class="row" style="margin-bottom:18px">Vous êtes animateur. Afficher les projets de <select id="ag"><option value="">Choisir un groupement</option>${g0.mem.map(x => `<option ${x === agrp ? 'selected' : ''}>${e(x)}</option>`).join('')}</select></label>` : ''; if (sel && !agrp) return sel;
-    const l = mine(grpMe()), t = l.reduce((s, p) => s + ptodo(p), 0);
-    return sel + `<h2>${e(grpMe())} : ${l.length ? pl(l.length, 'projet ou action', 'projets et actions') : 'aucun projet ni action'}</h2><p class="s">Validez chaque résultat identifié ou proposé, retirez ceux qui ne conviennent pas, ajoutez ceux qui manquent.</p>${l.map(card).join('')}${l.length ? `<div class="end">${t ? 'Il reste ' + pl(t, 'résultat') + ' à traiter.' : 'Tous vos résultats sont traités.'}</div>` : ''}`;
-  },
-  hr() {
-    if (!HASJ) return `<div class="emp"><h3>Aucun sujet hors référencement</h3><p>La table ${CONFIG.tableSujets} n’existe pas encore dans ce document.</p></div>`;
-    if (!SNAP) return notReady(); const g = myG(), W = [...new Set(S.flatMap(p => p.w))].sort(cmp), f = hrG !== null ? hrG : W.includes(grpMe()) ? grpMe() : '', l = S.filter(p => !f || p.w.includes(f)), n = g ? new Set([...g.mem.flatMap(left), ...(g.prj && !/^s/.test(g.prj) ? [g.prj] : [])]).size : 0, k = l.reduce((a, p) => a + ptodo(p), 0);
-    return `<div class="row sp"><div><h2>${pl(l.length, 'sujet')} hors référencement</h2><p class="s">Sujets cités au séminaire EQDIR qui n’existent pas dans la base des projets. ${g ? (n ? `Ils passeront à la roulette après les projets de votre groupe (encore ${n}).` : 'C’est leur tour à la roulette.') : ''}</p></div>${W.length ? `<label class="row"><span class="s">Groupement</span><select id="hrg"><option value="">Tous</option>${W.map(w => `<option ${w === f ? 'selected' : ''}>${e(w)}</option>`).join('')}</select></label>` : ''}</div>
-    ${l.map(p => `<div>${f ? '' : `<p class="s" style="margin:18px 0 -12px">${e(p.w.join(', ') || 'Sans groupement')}</p>`}${card(p)}</div>`).join('')}${l.length ? `<div class="end">${k ? 'Il reste ' + pl(k, 'résultat') + ' à traiter.' : 'Tous les résultats de ces sujets sont traités.'}</div>` : ''}`;
+    const l0 = mine(grpMe()), ls = mineS(grpMe()), l = [...l0, ...ls], t = l.reduce((s, p) => s + ptodo(p), 0);
+    return sel + `<h2>${e(grpMe())} : ${l.length ? [l0.length || !ls.length ? pl(l0.length, 'projet ou action', 'projets et actions') : '', ls.length ? pl(ls.length, 'sujet') + ' hors référencement' : ''].filter(Boolean).join(', ') : 'aucun projet ni action'}</h2><p class="s">Validez chaque résultat identifié ou proposé, retirez ceux qui ne conviennent pas, ajoutez ceux qui manquent.</p>${l.map(card).join('')}${l.length ? `<div class="end">${t ? 'Il reste ' + pl(t, 'résultat') + ' à traiter.' : 'Tous vos résultats sont traités.'}</div>` : ''}`;
   },
   mur() {
     if (!SNAP) return notReady(); if (!STR.length) return ''; const s = STR.find(x => x.id === mdoc) || STR[0], os = O.filter(o => o.s === s), rg = ['PEPS', 'AV', 'HR'], all = o => [...ofO(o), ...new Set(o.r.flatMap(ofS))].sort((a, b) => rg.indexOf(a.n) - rg.indexOf(b.n) || cmp(a.t, b.t)), mx = Math.max(1, ...O.map(o => all(o).length));
     const rr = os.flatMap(o => o.r), z = [...rr.filter(orph), ...rr.filter(ora)], t = rr.filter(x => x.at).length, np = [...P, ...S].filter(p => !(byP.get(p.id) || []).length);
     const list = (k, l) => `<ul class="li">${(full[k] ? l : l.slice(0, 5)).join('')}</ul>${l.length > 5 ? `<button class="more" id="full-${k}" data-full="${k}">${full[k] ? 'Réduire la liste' : 'Voir tout (' + l.length + ')'}</button>` : ''}`;
-    return `<div class="sub" role="group" aria-label="Document">${STR.map(x => `<button id="md-${x.id}" data-md="${x.id}" class="${x === s ? 'cur' : ''}" aria-pressed="${x === s}">${e(x.l)}</button>`).join('')}</div>
+    const lk = last && PM.get(last.p), lr = last && R.get(last.r);
+    return `${lk && lr && D.has(dk(last.p, last.r)) ? `<div class="done row sp" role="status"><span><strong>Lien ajouté :</strong> ${e(lk.t)} est relié à « ${e(lr.t)} ».</span><button id="lu" data-x="lu">Annuler</button></div>` : ''}<div class="sub" role="group" aria-label="Document">${STR.map(x => `<button id="md-${x.id}" data-md="${x.id}" class="${x === s ? 'cur' : ''}" aria-pressed="${x === s}">${e(x.l)}</button>`).join('')}</div>
     <section><h2>Projets et actions liés à chaque grande orientation</h2><div class="lgd"><span><i class="PEPS"></i>Projets PEPS</span><span><i class="AV"></i>Actions AV</span>${HASJ ? '<span><i class="HR"></i>Sujets hors référencement</span>' : ''}<span>Touchez une barre pour voir le détail.</span></div>
     ${os.map(o => { const l = all(o), x = open === o.k; return `<button class="br" id="o-${e(o.k)}" data-open="${e(o.k)}" aria-expanded="${x}"><span>${e(o.t)}</span><span class="bb">${[['PEPS', 'projet'], ['AV', 'action'], ['HR', 'sujet']].map(([n, w]) => { const c = nb(l, n); return c ? `<i class="${n}" style="width:calc((100% - 70px)*${c / mx})" title="${pl(c, w)}${n === 'HR' ? ' hors référencement' : ' ' + n}">${c}</i>` : ''; }).join('')}<b>${l.length}</b></span></button>${x ? `<ul class="bd">${l.map(p => `<li>${tag(p)} ${e(p.t)} <span class="s">${e(p.w.join(', '))}</span><div class="s">${o.r.filter(y => (byP.get(p.id) || []).includes(y.k)).map(y => e(y.t)).join('<br>')}</div></li>`).join('') || '<li>Aucun projet, action ni sujet relié.</li>'}</ul>` : ''}`; }).join('')}</section>
-    <section class="b"><h2><b class="rd">${z.length}</b> ${z.length > 1 ? 'résultats' : 'résultat'} sans projet ni action</h2>${t ? `<p class="s">${pl(t, 'résultat déjà atteint n’est pas compté', 'résultats déjà atteints ne sont pas comptés')} ici.</p>` : ''}${list('a', z.map(y => `<li class="${ofS(y).length ? 'orl' : ''}">${pr(y)}${e(y.t)}<div class="s">${e(y.o.t)}</div>${ofS(y).length ? `<b>Hors référencement : ${ofS(y).map(p => e(p.t) + (p.w.length ? ' (' + e(p.w.join(', ')) + ')' : '')).join(', ')}</b>` : ''}</li>`))}</section>
-    <section class="b"><h2><b class="rd">${np.length}</b> ${np.length > 1 ? 'projets et actions' : 'projet ou action'} sans aucun lien stratégique</h2><p class="s">Ni avec le SDACR, toutes priorités comprises, ni avec le Projet d’Établissement. La liste est la même dans les deux onglets.</p>${list('q', np.map(p => `<li>${tag(p)} ${e(p.t)} <span class="s">${e(p.w.join(', ') || 'Sans groupement')}</span></li>`))}</section>`;
-  },
-  fin() {
-    if (!SNAP) return notReady(); const z = rs().filter(orph).sort((a, b) => (a.pr || '9').localeCompare(b.pr || '9')), za = rs().filter(r => r.at), np = [...P, ...S].filter(p => !(byP.get(p.id) || []).length), ns = P.filter(p => !revu(p)).length, zo = rs().filter(ora), e0 = r => [...P, ...S].some(p => p.l.get(r.k) === 'E');
-    return `<div class="row sp"><h2>Restitution de l’atelier</h2><div class="row">${filt()}<button id="cp" data-x="cp" class="pri">Copier la synthèse</button></div></div>${ns ? `<p class="s" style="margin-top:10px">Provisoire : ${pl(ns, 'projet ou action reste', 'projets et actions restent')} à passer en revue.</p>` : ''}
-    <section class="b"><h3>Projets et actions reliés par orientation</h3><table><thead><tr><th>Orientation</th><th class="num">PEPS</th><th class="num">AV</th>${HASJ ? '<th class="num">Hors réf.</th>' : ''}<th class="num">Total</th><th class="num">EQDIR</th><th class="num">Atteints</th><th class="num">Sans lien</th></tr></thead><tbody>${os().map(o => { const l = ofO(o), hs = new Set(o.r.flatMap(ofS)).size, b = [...P, ...S].filter(p => o.r.some(r => p.l.get(r.k) === 'E')).length, n = o.r.filter(orph).length; return `<tr><td>${e(o.t)}<div class="s">${e(o.s.l)}</div></td><td class="num">${nb(l, 'PEPS')}</td><td class="num">${nb(l, 'AV')}</td>${HASJ ? `<td class="num">${hs}</td>` : ''}<td class="num"><strong>${l.length + hs}</strong></td><td class="num">${b}</td><td class="num">${o.r.filter(r => r.at).length}/${o.r.length}</td><td class="num ${n ? 'z' : ''}">${n}/${o.r.length}</td></tr>`; }).join('')}</tbody></table><p class="s" style="margin-top:8px">Colonne EQDIR : total issu du séminaire, avant l’atelier.${HASJ ? ' Hors réf. : sujets hors référencement, compris dans le total.' : ''} Un résultat déjà atteint n’est jamais compté comme sans lien.</p></section>
-    <section class="b"><h3>Ce que l’atelier a changé</h3><table><thead><tr><th>Origine des liens</th><th class="num">Retenus</th><th class="num">Retirés</th><th class="num">À traiter</th></tr></thead><tbody>${['E', 'C', 'A'].map(o => { const L = [...P, ...S].flatMap(p => p.all.filter(r => ori(p, r) === o && !R.get(r).hid && (!doc || R.get(r).s.id === doc)).map(r => ({d: D.has(dk(p.id, r)), on: linked(p, r)}))), a = L.filter(x => x.d); return `<tr><td>${ORI[o]}</td><td class="num">${a.filter(x => x.on).length}</td><td class="num">${a.filter(x => !x.on).length}</td><td class="num">${o === 'A' ? '' : L.length - a.length}</td></tr>`; }).join('')}</tbody></table></section>
-    <section class="b"><h3>Résultats sans projet ni action (${z.length})</h3>${z.length ? `<table class="stack"><thead><tr><th>Résultat attendu</th><th>Origine</th><th>Suite à donner</th></tr></thead><tbody>${z.map(r => { const s = SU.get(r.k); return `<tr><td>${pr(r)}${e(r.t)}<div class="s">${e(r.s.l)}, ${e(r.o.t)}</div></td><td>${e0(r) ? 'Depuis l’atelier' : 'Déjà sans lien'}</td><td><select id="s-${r.k}" data-s="${e(r.k)}" aria-label="Suite à donner">${['À décider', 'Rattacher un projet existant', 'Créer un projet ou une action', 'Reporter', 'Laisser sans projet'].map(t => `<option ${s && s.t === t ? 'selected' : ''}>${t}</option>`).join('')}</select></td></tr>`; }).join('')}</tbody></table>` : '<p>Aucun.</p>'}</section>
-    ${HASJ ? `<section class="b"><h3>Résultats couverts seulement par un sujet hors référencement (${zo.length})</h3>${zo.length ? `<table class="stack"><tbody>${zo.map(r => `<tr><td>${pr(r)}${e(r.t)}<div class="s">${e(r.s.l)}, ${e(r.o.t)}</div></td><td>${ofS(r).map(p => `${e(p.t)} <span class="s">${e(p.w.join(', '))}</span>`).join('<br>')}</td></tr>`).join('')}</tbody></table>` : '<p>Aucun.</p>'}</section>
-    <section class="b"><h3>Sujets hors référencement (${S.length})</h3>${S.length ? `<table class="stack"><thead><tr><th>Sujet</th><th>Groupement</th><th class="num">Résultats</th></tr></thead><tbody>${S.map(p => `<tr><td>${e(p.t)}</td><td>${e(p.w.join(', '))}</td><td class="num">${(byP.get(p.id) || []).length}</td></tr>`).join('')}</tbody></table>` : '<p>Aucun.</p>'}</section>` : ''}
-    <section class="b"><h3>Résultats déjà atteints selon la direction (${za.length})</h3>${za.length ? `<table><tbody>${za.map(r => `<tr><td>${e(r.t)}<div class="s">${e(r.o.t)}</div></td><td class="num">${of(r).length ? pl(of(r).length, 'projet ou action', 'projets et actions') : 'Aucun projet ni action'}</td></tr>`).join('')}</tbody></table>` : '<p>Aucun.</p>'}</section>
-    <section class="b"><h3>Projets et actions reliés à aucun résultat (${np.length})</h3><p class="s">Aucun lien, ni avec le SDACR toutes priorités comprises, ni avec le Projet d’Établissement.</p>${np.length ? `<table><tbody>${np.map(p => `<tr><td>${tag(p)} ${e(p.t)}</td><td>${e(p.w.map(name).join(', ') || 'Sans groupement')}</td></tr>`).join('')}</tbody></table>` : '<p>Aucun.</p>'}</section>`;
+    <section class="b"><h2><b class="rd">${z.length}</b> ${z.length > 1 ? 'résultats' : 'résultat'} sans projet ni action</h2>${t ? `<p class="s">${pl(t, 'résultat déjà atteint n’est pas compté', 'résultats déjà atteints ne sont pas comptés')} ici.</p>` : ''}${list('a', z.map(y => `<li class="${ofS(y).length ? 'orl' : ''}">${ascBtn('r' + y.k, `${pr(y)}${e(y.t)}<span class="s" style="display:block">${e(y.o.t)}</span>${ofS(y).length ? `<b>Hors référencement : ${ofS(y).map(p => e(p.t) + (p.w.length ? ' (' + e(p.w.join(', ')) + ')' : '')).join(', ')}</b>` : ''}`, 'Associer un projet')}</li>`))}</section>
+    <section class="b"><h2><b class="rd">${np.length}</b> ${np.length > 1 ? 'projets et actions' : 'projet ou action'} sans aucun lien stratégique</h2><p class="s">Ni avec le SDACR, toutes priorités comprises, ni avec le Projet d’Établissement. La liste est la même dans les deux onglets.</p>${list('q', np.map(p => `<li>${ascBtn('p' + p.id, `${tag(p)} ${e(p.t)} <span class="s">${e(p.w.join(', ') || 'Sans groupement')}</span>`, 'Ajouter un lien')}</li>`))}</section>`;
   },
   adm() {
     const Q = [...D.entries()].filter(([, d]) => d.a !== 'v' && PM.has(d.p) && R.has(d.r)), w = Q.filter(([, d]) => !d.s).length;
@@ -470,7 +463,7 @@ const split = r => { const i = r.lastIndexOf('|'); return {strat: r.slice(0, i),
 async function decide(p, r, a) {
   await loadD(); const d = D.get(dk(p.id, r)), T = CONFIG.tableDecisions;
   if (a === 'u') { if (d) await write(d.ids.map(i => ['RemoveRecord', T, i])); return; }
-  const f = rec({...(isS(p) ? {prj: 0, suj: +p.id.slice(1)} : {prj: p.id}), ...split(r), ori: OL[ori(p, r)], dec: TX[a], aut: moi(), date: now(), val: null});
+  const f = rec({...(isS(p) ? {prj: 0, suj: +p.id.slice(1)} : {prj: p.id}), ...split(r), ori: OL[ori(p, r)], dec: TX[a], aut: moi() || 'Vue collective', date: now(), val: null});
   await write(d ? [['UpdateRecord', T, d.ids[d.ids.length - 1], f]] : [['AddRecord', T, null, f]]);
 }
 async function draft(issue) { // clôt le tour en cours (T terminé, P passé) puis tire le suivant ; issue vide : premier tirage
@@ -487,43 +480,42 @@ const yes = {
 };
 document.addEventListener('click', ev => {
   const b = ev.target.closest('button'); if (!b || b.disabled || !ready) return; const d = b.dataset;
-  if (d.v) { if (d.v !== v) { adm = bad = false; conf = null; } v = d.v; pick = null; clearTimeout(spin); spin = 0; return draw(); }
+  if (d.v) { if (d.v !== v) { asc = null; last = null; adm = bad = false; conf = null; } v = d.v; pick = null; clearTimeout(spin); spin = 0; return draw(); }
   if (busy) return;
-  if (d.me) { me = d.me; store.set(me); agrp = ''; hrG = null; return draw(); }
+  if (d.me) { me = d.me; store.set(me); agrp = ''; return draw(); }
   if (d.doc !== undefined) { doc = d.doc; open = null; return draw(); }
   if (d.a) { const p = PM.get(pid(d.p)); if (d.a === 'a') { pick = null; q = ''; } return void act(() => decide(p, d.r, d.a)); }
   if (d.pick) { pick = pick === pid(d.pick) ? null : pid(d.pick); q = ''; draw(); if (pick !== null) $('q').focus(); return; }
   if (d.open) { open = open === d.open ? null : d.open; return draw(); }
-  if (d.md) { mdoc = d.md; open = null; full = {}; return draw(); }
+  if (d.asc) { asc = asc === d.asc ? null : d.asc; aq = ''; draw(); if (asc) $('aq').focus(); return; }
+  if (d.lp) { const p = PM.get(pid(d.lp)), x = d.lr; return void act(async () => { const o = D.get(dk(p.id, x)); last = {p: p.id, r: x, o: o ? {a: o.a, m: o.m, s: o.s} : null}; await decide(p, x, p.l.has(x) ? 'v' : 'a'); asc = null; aq = ''; }); }
+  if (d.md) { mdoc = d.md; open = null; asc = null; last = null; full = {}; return draw(); }
   if (d.full) { full[d.full] = !full[d.full]; return draw(); }
   if (d.g) { gid = +d.g; rot = 0; return draw(); }
   if (d.yes) { conf = null; return void yes[d.yes](); }
   if (d.d) { const x = D.get(d.d); return void act(() => write(x.ids.map(i => ['UpdateRecord', CONFIG.tableDecisions, i, rec({val: x.s === d.st ? null : d.st === 'ok' ? 'Accepté' : 'Refusé'})]))); }
   const X = {
     chg() { me = null; store.set(null); v = 'rou'; draw(); }, lk() { adm = false; conf = null; draw(); }, maj() { conf = 'maj'; draw(); }, raz() { conf = 'raz'; draw(); }, non() { conf = null; draw(); },
+    lu: () => act(async () => { const l = last, p = PM.get(l.p); last = null; if (!l.o) return decide(p, l.r, 'u'); // remet le choix tel qu'il était avant l'association
+      const d = D.get(dk(l.p, l.r)); if (d) await write([['UpdateRecord', CONFIG.tableDecisions, d.ids[d.ids.length - 1], rec({dec: TX[l.o.a], motif: l.o.m, val: l.o.s === 'ok' ? 'Accepté' : l.o.s === 'no' ? 'Refusé' : null})]]); }),
     go: () => act(() => draft('')), nx: () => act(() => draft('T')), sk: () => act(() => draft('P'), 'Tour passé. Relancez la roulette.'),
     ng: () => act(() => write([['AddRecord', CONFIG.tableGroupes, null, {[GC.nom]: 'Groupe ' + (G.length + 1), [GC.temps]: 3}]])),
     prep: () => act(async () => { const s = await buildSnap(), f = [...G].sort((a, b) => a.id - b.id); await write(f.map((g, i) => upG(g, {aff: i ? '' : JSON.stringify(s)}))); await loadAgents(); }, 'Atelier préparé.'),
     all: () => act(() => write([...D.values()].filter(x => x.a !== 'v' && !x.s).flatMap(x => x.ids.map(i => ['UpdateRecord', CONFIG.tableDecisions, i, rec({val: 'Accepté'})])))),
-    cp() { const t = os().map(o => { const l = ofO(o), hs = new Set(o.r.flatMap(ofS)).size; return `${o.t} (${o.s.l}) : ${l.length + hs} au total, ${nb(l, 'PEPS')} PEPS, ${nb(l, 'AV')} AV${hs ? ', ' + hs + ' hors référencement' : ''}, ${o.r.filter(r => r.at).length}/${o.r.length} résultats atteints` + o.r.filter(orph).map(r => `\n  - Sans projet ni action : ${r.t} [${SU.has(r.k) ? SU.get(r.k).t : 'À décider'}]`).join('') + o.r.filter(ora).map(r => `\n  - Seulement hors référencement : ${r.t} [${ofS(r).map(p => p.t).join(', ')}]`).join(''); }).join('\n') + (S.length ? '\n\nSujets hors référencement\n' + S.map(p => `- ${p.t} (${p.w.join(', ')})`).join('\n') : '');
-      const old = () => { const a = document.createElement('textarea'); a.value = t; document.body.append(a); a.select(); const ok = document.execCommand('copy'); a.remove(); toast(ok ? 'Synthèse copiée.' : 'La copie a été refusée par le navigateur.', !ok); };
-      navigator.clipboard ? navigator.clipboard.writeText(t).then(() => toast('Synthèse copiée.'), old) : old(); }
   };
   if (X[d.x]) X[d.x]();
 });
 document.addEventListener('submit', ev => { ev.preventDefault(); if (ev.target.id !== 'pf') return; adm = $('pw').value === CONFIG.motDePasse; bad = !adm; $('pw').value = ''; draw(); if (bad) $('pw').focus(); else loadRecap().then(loadMeo).then(loadSuj).then(() => { compute(); if (v === 'adm') softDraw(); }, x => toast('Lecture impossible : ' + (x.message || x), true)); });
 document.addEventListener('change', ev => {
   const t = ev.target, d = t.dataset; if (t.tagName === 'SELECT') t.blur();
-  if (d.s) { const s = SU.get(d.s), T = CONFIG.tableDecisions, x = t.value; return void act(() => write([s ? ['UpdateRecord', T, s.id, rec({suite: x, aut: moi(), date: now()})] : ['AddRecord', T, null, rec({...split(d.s), suite: x, aut: moi(), date: now()})]])); }
   if (d.m) { const x = D.get(d.m), tx = t.value.trim(); if (x && tx !== x.m) { x.m = tx; write(x.ids.map(i => ['UpdateRecord', CONFIG.tableDecisions, i, rec({motif: tx})])).catch(y => toast('Échec : ' + (y.message || y), true)); } return; }
-  if (t.id === 'hrg') { hrG = t.value; return draw(); }
   if (t.id === 'ag') { agrp = t.value; pick = null; return draw(); }
   if (!adm) return;
   if (d.an) return void act(() => write([upG(G.find(g => g.id === +d.an), {anim: +t.value})]));
   if (t.id === 'dur') return void act(() => write(G.map(g => upG(g, {temps: +t.value}))));
   if (d.gr) { const w = d.gr, to = +t.value; act(() => write(G.filter(g => g.mem.includes(w) !== (g.id === to)).map(g => { const l = g.id === to ? [...g.mem, w] : g.mem.filter(x => x !== w); return upG(g, {mem: l.join('; ')}); }))); }
 });
-document.addEventListener('input', ev => { if (ev.target.id === 'q') { q = ev.target.value; $('opts').innerHTML = opts(PM.get(pick)); } });
+document.addEventListener('input', ev => { if (ev.target.id === 'aq') { aq = ev.target.value; $('aopts').innerHTML = ascOpts(); } if (ev.target.id === 'q') { q = ev.target.value; $('opts').innerHTML = opts(PM.get(pick)); } });
 document.addEventListener('toggle', ev => { if (ev.target.id === 'dt') det = ev.target.open; }, true);
 document.addEventListener('focusout', () => { if (stale) setTimeout(() => { if (stale && !busy) softDraw(); }, 150); });
 
