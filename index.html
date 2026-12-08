@@ -95,7 +95,7 @@ header button.who{background:#84101a;border-color:#fff;color:#fff}
    CONFIGURATION
    ========================================================= */
 const CONFIG = {
-  motDePasse: 'a-changer',            // mot de passe de l'onglet Administration : À REMPLACER
+  motDePasse: 'Sdis01GPTN*',            // mot de passe de l'onglet Administration : À REMPLACER
   tableGroupes: 'Atelier_Groupes',
   tableDecisions: 'Atelier_Decisions',
   tableSujets: 'Sujets_EQDIR',        // sujets hors référencement (facultative)
@@ -339,7 +339,7 @@ function ascOpts() {
   else { const p = PM.get(pid(k)); l = [...R.values()].filter(x => !x.hid && !linked(p, x.k) && ok(x.t + ' ' + x.o.t + ' ' + x.s.l)).map(x => `<button data-lp="${p.id}" data-lr="${e(x.k)}">${pr(x)}${e(x.t)}${at(x)}<span class="s" style="display:block">${e(x.s.l0)}, ${e(x.o.t)}</span></button>`); }
   return l.join('') || '<p class="s" style="padding:12px;margin:0">Rien ne correspond.</p>';
 }
-const ascBox = k => asc !== k ? '' : `<div class="pick"><input id="aq" type="search" aria-label="Rechercher" placeholder="${k[0] === 'r' ? 'Rechercher un projet, une action ou un groupement' : 'Rechercher un résultat ou une orientation'}" value="${e(aq)}"><div class="opts" id="aopts">${ascOpts()}</div></div>`;
+const ascBox = k => asc !== k ? '' : !adm ? `<form class="pick" id="pf2"><span class="row"><input id="pw2" type="password" autocomplete="off" aria-label="Mot de passe" placeholder="Mot de passe"><button class="pri" id="ul2">Déverrouiller</button>${bad ? '<span class="st r" role="alert">Mot de passe incorrect.</span>' : ''}</span></form>` : `<div class="pick"><input id="aq" type="search" aria-label="Rechercher" placeholder="${k[0] === 'r' ? 'Rechercher un projet, une action ou un groupement' : 'Rechercher un résultat ou une orientation'}" value="${e(aq)}"><div class="opts" id="aopts">${ascOpts()}</div></div>`;
 const ascBtn = (k, h, t) => `<button class="lb" id="as-${e(k)}" data-asc="${e(k)}" aria-expanded="${asc === k}"><span>${h}</span><span class="act">${asc === k ? 'Fermer' : t}</span></button>${ascBox(k)}`;
 const V = {
   who() {
@@ -368,7 +368,7 @@ const V = {
     const rr = os.flatMap(o => o.r), z = [...rr.filter(orph), ...rr.filter(ora)], t = rr.filter(x => x.at).length, np = [...P, ...S].filter(p => !(byP.get(p.id) || []).length);
     const list = (k, l) => `<ul class="li">${(full[k] ? l : l.slice(0, 5)).join('')}</ul>${l.length > 5 ? `<button class="more" id="full-${k}" data-full="${k}">${full[k] ? 'Réduire la liste' : 'Voir tout (' + l.length + ')'}</button>` : ''}`;
     const lk = last && PM.get(last.p), lr = last && R.get(last.r);
-    return `${lk && lr && D.has(dk(last.p, last.r)) ? `<div class="done row sp" role="status"><span><strong>Lien ajouté :</strong> ${e(lk.t)} est relié à « ${e(lr.t)} ».</span><button id="lu" data-x="lu">Annuler</button></div>` : ''}<div class="sub" role="group" aria-label="Document">${STR.map(x => `<button id="md-${x.id}" data-md="${x.id}" class="${x === s ? 'cur' : ''}" aria-pressed="${x === s}">${e(x.l)}</button>`).join('')}</div>
+    return `${lk && lr && D.has(dk(last.p, last.r)) ? `<div class="done row sp" role="status"><span><strong>Lien ajouté :</strong> ${e(lk.t)} est relié à « ${e(lr.t)} ».</span><button id="lu" data-x="lu">Annuler</button></div>` : ''}${adm ? '<div class="demo row sp"><span>Association déverrouillée. Elle se reverrouille quand vous quittez cet onglet.</span><button id="lk" data-x="lk">Verrouiller</button></div>' : ''}<div class="sub" role="group" aria-label="Document">${STR.map(x => `<button id="md-${x.id}" data-md="${x.id}" class="${x === s ? 'cur' : ''}" aria-pressed="${x === s}">${e(x.l)}</button>`).join('')}</div>
     <section><h2>Projets et actions liés à chaque grande orientation</h2><div class="lgd"><span><i class="PEPS"></i>Projets PEPS</span><span><i class="AV"></i>Actions AV</span>${HASJ ? '<span><i class="HR"></i>Sujets hors référencement</span>' : ''}<span>Touchez une barre pour voir le détail.</span></div>
     ${os.map(o => { const l = all(o), x = open === o.k; return `<button class="br" id="o-${e(o.k)}" data-open="${e(o.k)}" aria-expanded="${x}"><span>${e(o.t)}</span><span class="bb">${[['PEPS', 'projet'], ['AV', 'action'], ['HR', 'sujet']].map(([n, w]) => { const c = nb(l, n); return c ? `<i class="${n}" style="width:calc((100% - 70px)*${c / mx})" title="${pl(c, w)}${n === 'HR' ? ' hors référencement' : ' ' + n}">${c}</i>` : ''; }).join('')}<b>${l.length}</b></span></button>${x ? `<ul class="bd">${l.map(p => `<li>${tag(p)} ${e(p.t)} <span class="s">${e(p.w.join(', '))}</span><div class="s">${o.r.filter(y => (byP.get(p.id) || []).includes(y.k)).map(y => e(y.t)).join('<br>')}</div></li>`).join('') || '<li>Aucun projet, action ni sujet relié.</li>'}</ul>` : ''}`; }).join('')}</section>
     <section class="b"><h2><b class="rd">${z.length}</b> ${z.length > 1 ? 'résultats' : 'résultat'} sans projet ni action</h2>${t ? `<p class="s">${pl(t, 'résultat déjà atteint n’est pas compté', 'résultats déjà atteints ne sont pas comptés')} ici.</p>` : ''}${list('a', z.map(y => `<li class="${ofS(y).length ? 'orl' : ''}">${ascBtn('r' + y.k, `${pr(y)}${e(y.t)}<span class="s" style="display:block">${e(y.o.t)}</span>${ofS(y).length ? `<b>Hors référencement : ${ofS(y).map(p => e(p.t) + (p.w.length ? ' (' + e(p.w.join(', ')) + ')' : '')).join(', ')}</b>` : ''}`, 'Associer un projet')}</li>`))}</section>
@@ -487,16 +487,16 @@ document.addEventListener('click', ev => {
   if (d.a) { const p = PM.get(pid(d.p)); if (d.a === 'a') { pick = null; q = ''; } return void act(() => decide(p, d.r, d.a)); }
   if (d.pick) { pick = pick === pid(d.pick) ? null : pid(d.pick); q = ''; draw(); if (pick !== null) $('q').focus(); return; }
   if (d.open) { open = open === d.open ? null : d.open; return draw(); }
-  if (d.asc) { asc = asc === d.asc ? null : d.asc; aq = ''; draw(); if (asc) $('aq').focus(); return; }
-  if (d.lp) { const p = PM.get(pid(d.lp)), x = d.lr; return void act(async () => { const o = D.get(dk(p.id, x)); last = {p: p.id, r: x, o: o ? {a: o.a, m: o.m, s: o.s} : null}; await decide(p, x, p.l.has(x) ? 'v' : 'a'); asc = null; aq = ''; }); }
+  if (d.asc) { asc = asc === d.asc ? null : d.asc; aq = ''; bad = false; draw(); if (asc) $(adm ? 'aq' : 'pw2').focus(); return; }
+  if (d.lp) { if (!adm) return; const p = PM.get(pid(d.lp)), x = d.lr; return void act(async () => { const o = D.get(dk(p.id, x)); last = {p: p.id, r: x, o: o ? {a: o.a, m: o.m, s: o.s} : null}; await decide(p, x, p.l.has(x) ? 'v' : 'a'); asc = null; aq = ''; }); }
   if (d.md) { mdoc = d.md; open = null; asc = null; last = null; full = {}; return draw(); }
   if (d.full) { full[d.full] = !full[d.full]; return draw(); }
   if (d.g) { gid = +d.g; rot = 0; return draw(); }
   if (d.yes) { conf = null; return void yes[d.yes](); }
   if (d.d) { const x = D.get(d.d); return void act(() => write(x.ids.map(i => ['UpdateRecord', CONFIG.tableDecisions, i, rec({val: x.s === d.st ? null : d.st === 'ok' ? 'Accepté' : 'Refusé'})]))); }
   const X = {
-    chg() { me = null; store.set(null); v = 'rou'; draw(); }, lk() { adm = false; conf = null; draw(); }, maj() { conf = 'maj'; draw(); }, raz() { conf = 'raz'; draw(); }, non() { conf = null; draw(); },
-    lu: () => act(async () => { const l = last, p = PM.get(l.p); last = null; if (!l.o) return decide(p, l.r, 'u'); // remet le choix tel qu'il était avant l'association
+    chg() { me = null; store.set(null); v = 'rou'; draw(); }, lk() { adm = false; conf = null; asc = null; last = null; draw(); }, maj() { conf = 'maj'; draw(); }, raz() { conf = 'raz'; draw(); }, non() { conf = null; draw(); },
+    lu: () => adm && act(async () => { const l = last, p = PM.get(l.p); last = null; if (!l.o) return decide(p, l.r, 'u'); // remet le choix tel qu'il était avant l'association
       const d = D.get(dk(l.p, l.r)); if (d) await write([['UpdateRecord', CONFIG.tableDecisions, d.ids[d.ids.length - 1], rec({dec: TX[l.o.a], motif: l.o.m, val: l.o.s === 'ok' ? 'Accepté' : l.o.s === 'no' ? 'Refusé' : null})]]); }),
     go: () => act(() => draft('')), nx: () => act(() => draft('T')), sk: () => act(() => draft('P'), 'Tour passé. Relancez la roulette.'),
     ng: () => act(() => write([['AddRecord', CONFIG.tableGroupes, null, {[GC.nom]: 'Groupe ' + (G.length + 1), [GC.temps]: 3}]])),
@@ -505,7 +505,7 @@ document.addEventListener('click', ev => {
   };
   if (X[d.x]) X[d.x]();
 });
-document.addEventListener('submit', ev => { ev.preventDefault(); if (ev.target.id !== 'pf') return; adm = $('pw').value === CONFIG.motDePasse; bad = !adm; $('pw').value = ''; draw(); if (bad) $('pw').focus(); else loadRecap().then(loadMeo).then(loadSuj).then(() => { compute(); if (v === 'adm') softDraw(); }, x => toast('Lecture impossible : ' + (x.message || x), true)); });
+document.addEventListener('submit', ev => { ev.preventDefault(); if (ev.target.id === 'pf2') { adm = $('pw2').value === CONFIG.motDePasse; bad = !adm; $('pw2').value = ''; draw(); $(adm ? 'aq' : 'pw2').focus(); return; } if (ev.target.id !== 'pf') return; adm = $('pw').value === CONFIG.motDePasse; bad = !adm; $('pw').value = ''; draw(); if (bad) $('pw').focus(); else loadRecap().then(loadMeo).then(loadSuj).then(() => { compute(); if (v === 'adm') softDraw(); }, x => toast('Lecture impossible : ' + (x.message || x), true)); });
 document.addEventListener('change', ev => {
   const t = ev.target, d = t.dataset; if (t.tagName === 'SELECT') t.blur();
   if (d.m) { const x = D.get(d.m), tx = t.value.trim(); if (x && tx !== x.m) { x.m = tx; write(x.ids.map(i => ['UpdateRecord', CONFIG.tableDecisions, i, rec({motif: tx})])).catch(y => toast('Échec : ' + (y.message || y), true)); } return; }
