@@ -86,11 +86,26 @@ header button.who{background:#84101a;border-color:#fff;color:#fff}
 .li{list-style:none;margin:0;padding:0}.li>li{padding:0;border:1px solid var(--line);border-left:6px solid #c8202c;margin-top:8px;border-radius:0 6px 6px 0}.li .orl{border-left-color:#e88a1a;background:#fff1de}.li .orl b{color:var(--or);font-size:14px}.more{margin-top:12px}
 @media(max-width:700px){.br{grid-template-columns:minmax(0,1fr);gap:6px}.bd{padding-left:12px}}
 .pr{font-weight:700;font-size:13px;margin-right:6px}.pr.P1{color:#b01722}.pr.P2{color:#8a5a00}.pr.P3{color:#4b6474}
+.hero{border:1px solid var(--line);border-radius:8px;padding:18px 22px;margin-bottom:28px}
+.big{font-size:46px;font-weight:700;line-height:1;white-space:nowrap}.big small{display:block;font-size:14px;font-weight:400;color:var(--soft);margin-top:6px}.eng{color:#9a6a00}.rea{color:#22663f}
+.st3{display:flex;height:16px;border-radius:8px;overflow:hidden;background:var(--zone)}.st3 i{display:block}.c-r{background:#3f8a5c}.c-e{background:#e0a530}.c-a{background:#f1bcb4}
+.lg3{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:14px;color:var(--soft);margin-top:8px}.lg3 i{display:inline-block;width:12px;height:12px;border-radius:2px;margin-right:6px;vertical-align:-1px}
+.hr2{display:grid;grid-template-columns:150px minmax(135px,auto) minmax(135px,auto) minmax(0,1fr);gap:18px;align-items:center;padding:8px 0}.hr2+.hr2{border-top:1px solid var(--line);margin-top:6px;padding-top:14px}.hl{font-weight:700;line-height:1.3}.hr2.sm .big{font-size:32px}
+.br{grid-template-columns:minmax(0,300px) minmax(0,1fr) 190px}.mi{display:grid;gap:4px;font-weight:400;font-size:14px}.mi .st3{height:8px}.mi b{font-weight:700}.bd{padding-left:326px}
+.syn{display:grid;grid-template-columns:1fr 1fr;gap:22px}.syn>section{margin-top:0}.sc{border:1px solid var(--line);border-radius:8px;padding:18px}.sc .hr2{grid-template-columns:110px auto auto minmax(0,1fr);row-gap:8px}.sc .hr2>div{grid-column:1/-1}.sc .big{font-size:34px}.sc .hr2.sm .big{font-size:26px}
+.ot{width:100%;border-collapse:collapse;margin-top:14px;font-size:15px}.ot td{padding:9px 4px;border-top:1px solid var(--line)}.ot .num{text-align:right;white-space:nowrap}
+.go{display:flex;gap:8px;align-items:baseline;width:100%;margin-top:14px;text-align:left;border-color:#c8202c;background:var(--redz)}.go b{color:var(--red);font-size:22px}.go span{margin-left:auto;font-weight:700;color:var(--red);text-decoration:underline}
+.tag.at.A{background:#6b6b6b}
+.names{display:flex;flex-wrap:wrap;gap:8px}.names button{white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+.sec{margin-top:14px}.sec summary{cursor:pointer;padding:8px 0;color:var(--soft);font-size:14px}
+@media(max-width:900px){.syn{grid-template-columns:minmax(0,1fr)}.hr2{grid-template-columns:120px auto auto minmax(0,1fr)}.hr2>div{grid-column:1/-1}}
+@media(max-width:700px){.br{grid-template-columns:minmax(0,1fr)}.bd{padding-left:12px}}
+@media(max-width:420px){.ot td:nth-child(2) .s{display:none}.hr2,.sc .hr2{grid-template-columns:minmax(0,1fr) auto auto}.big{font-size:38px}}
 </style>
 </head>
 <body>
 <header><div class="wrap"><div class="row sp"><h1>Atelier stratégie</h1><div class="row" id="id"></div></div>
-<nav aria-label="Vues"><button data-v="rou">Roulette</button><button data-v="moi">Mes projets</button><button data-v="mur">Vue collective</button><button data-v="adm">Administration</button></nav></div></header>
+<nav aria-label="Vues"><button data-v="rou">Atelier</button><button data-v="moi">Mes projets</button><button data-v="mur">Vue collective</button><button data-v="adm">Admin</button></nav></div></header>
 <main class="wrap" id="m"><p>Chargement…</p></main>
 <div id="toast" role="status" hidden></div>
 <script>
@@ -98,7 +113,7 @@ header button.who{background:#84101a;border-color:#fff;color:#fff}
    CONFIGURATION
    ========================================================= */
 const CONFIG = {
-  motDePasse: 'Sdis01GPTN*',            // mot de passe de l'onglet Administration : À REMPLACER
+  motDePasse: 'Sdis01GPTN*',            // mot de passe de l'onglet Admin : À REMPLACER
   tableGroupes: 'Atelier_Groupes',
   tableDecisions: 'Atelier_Decisions',
   tableSujets: 'Sujets_EQDIR',        // sujets hors référencement (facultative)
@@ -109,7 +124,7 @@ const CONFIG = {
   priorites: {SDACR: ['P1']},         // résultats retenus par document ; un document absent de cette liste est repris en entier
   natures: ['PEPS', 'AV'],
   // Noms de colonnes acceptés (accents, espaces et majuscules ignorés)
-  recap: {obj: ['ID_Objectif'], res: ['Resultat_Attendu'], prio: ['Priorite'], fait: ['Realise'],
+  recap: {obj: ['ID_Objectif'], res: ['Resultat_Attendu'], prio: ['Priorite'], statut: ['Statut'], manuel: ['Statut_manuel'],   // Réalisé et Abandonné : Statut_manuel s'il existe, sinon Statut
           eqdir: ['ID_Projet_Action', 'Projet_Action_EQDIR'], pilotage: ['Projet_Action_Pilotage']},
   projet: {lab: ['ID_Projet_Action', 'ID_Projet_Action_AV', 'Libelle', 'Intitule', 'Nom'], nat: ['Nature', 'Nature_Action', 'Type'], grp: ['Groupement_Porteur', 'Groupement_Pilote', 'Groupement', 'Groupement_Responsable']},
   meo: {proj: ['ID_Projet_Action_AV'], nat: ['Nature'], grp: ['Groupement_Porteur', 'Groupement_Pilote', 'Groupement', 'Groupement_Responsable']}, colAgent: 'Porteur',
@@ -143,7 +158,7 @@ let META = null, STR = [], R = new Map(), O = [], AG = new Map(), G = [], D = ne
 let GC = {}, DC = {}, PB = [];                         // colonnes des tables d'atelier, problèmes de structure
 let byR = new Map(), byP = new Map();                  // liens retenus, par résultat et par projet
 let me = store.get(), v = 'rou', gid = null, doc = '', open = null, pick = null, q = '', adm = false, bad = false, conf = null, rep = null, det = false;
-let agrp = '';                                        // groupement que l'animateur représente aussi (facultatif)
+let agrp = '', vg = '';                                        // groupement que l'animateur représente aussi (facultatif)
 let spin = 0, rot = 0, tour = {}, t0 = {}, busy = false, stale = false, sigG = '', sigD = '', ready = false, info = null;
 let mdoc = null, full = {}, asc = null, aq = '', nt = '', ngp = '', last = null;                          // vue collective : document affiché, listes dépliées
 const isS = p => p.n === 'HR', pid = x => /^s/.test(x) ? x : +x, HR = 'Hors référencement';
@@ -186,12 +201,12 @@ async function loadRecap() {
   STR = ids.map(id => { const k = id.match(CONFIG.tablesRecap); return {id, ty: k[1].toUpperCase(), y: +k[2], l: `${CONFIG.nomsTypes[k[1].toUpperCase()]} 20${k[2]}-20${k[3]}`}; }).sort((a, b) => cmp(b.ty, a.ty) || b.y - a.y);
   R = new Map(); O = [];
   for (const s of STR) {
-    const raw = await api.fetchTable(s.id), c = s.c = cols(raw, CONFIG.recap), ro = await reader(s.id, raw, c.obj), rr = await reader(s.id, raw, c.res), rp = await reader(s.id, raw, c.prio), o = new Map();
+    const raw = await api.fetchTable(s.id), c = s.c = cols(raw, CONFIG.recap), ro = await reader(s.id, raw, c.obj), rr = await reader(s.id, raw, c.res), rp = await reader(s.id, raw, c.prio), rs = await reader(s.id, raw, c.manuel || c.statut), o = new Map();
     const only = CONFIG.priorites[s.ty]; s.l0 = s.l; if (only) s.l += ' (' + only.join(', ') + ')'; s.n0 = 0;
-    s.raw = raw; s.miss = Object.keys(CONFIG.recap).filter(k => (k !== 'prio' || only) && k !== 'fait' && !c[k]).map(k => CONFIG.recap[k][0]);
+    s.raw = raw; s.miss = Object.keys(CONFIG.recap).filter(k => (k !== 'prio' || only) && k !== 'statut' && k !== 'manuel' && !c[k]).map(k => CONFIG.recap[k][0]);
     raw.id.forEach((id, i) => { const t = rr(i), pp = (rp(i).toUpperCase().match(/P\s*([123])/) || [])[1] || ''; if (!t) return; const hid = !!only && !only.includes('P' + pp), ob = ro(i) || 'Sans orientation'; if (hid) s.n0++;
       if (!hid && !o.has(ob)) o.set(ob, {k: s.id + '|' + ob, s, t: ob, r: []});
-      const x = {k: rk(s.id, id), s, id, i, t, c: code(t), hid, o: hid ? {t: ob} : o.get(ob), at: c.fait ? raw[c.fait][i] === true : false, pr: pp};
+      const x = {k: rk(s.id, id), s, id, i, t, c: code(t), hid, o: hid ? {t: ob} : o.get(ob), at: stm(rs(i)), pr: pp};
       R.set(x.k, x); if (!hid) o.get(ob).r.push(x); });
     if (only && c.prio && !o.size) s.miss.push(c.prio + ' renseignée en ' + only.join(', '));
     const l = [...o.values()].sort((a, b) => cmp(a.t, b.t)); l.forEach(x => x.r.sort((a, b) => cmp(a.t, b.t))); O.push(...l);
@@ -290,6 +305,14 @@ function compute() {
   byR = new Map(); byP = new Map(); const add = new Map(); D.forEach(d => { if (!add.has(d.p)) add.set(d.p, []); add.get(d.p).push(d.r); });
   [...P, ...S].forEach(p => { p.all = [...new Set([...p.l.keys(), ...(add.get(p.id) || [])])].filter(r => R.has(r)); const on = p.all.filter(r => linked(p, r)); byP.set(p.id, on); on.forEach(r => { if (!byR.has(r)) byR.set(r, []); byR.get(r).push(p); }); });
 }
+const stm = x => ({realise: 'R', abandonne: 'A'})[norm(x)] || '', lnk = r => (byR.get(r.k) || []).length > 0;
+// indicateurs, calculés comme dans le widget de pilotage : abandonnés exclus ; engagés = réalisés + reliés (projet, action ou sujet hors référencement)
+const stat = rs => { const v = rs.filter(r => r.at !== 'A'), n = v.length, re = v.filter(r => r.at === 'R').length, ec = v.filter(r => r.at !== 'R' && lnk(r)).length; return {n, re, ec, ae: n - re - ec, ab: rs.length - n, eng: n ? Math.round((re + ec) / n * 100) : 0, rea: n ? Math.round(re / n * 100) : 0}; };
+const bar = g => `<span class="st3" role="img" aria-label="${g.re} réalisés, ${g.ec} en cours, ${g.ae} à engager">${[['c-r', g.re], ['c-e', g.ec], ['c-a', g.ae]].map(([c, x]) => x ? `<i class="${c}" style="width:${x / g.n * 100}%"></i>` : '').join('')}</span>`;
+const hrow = (t, g, big) => `<div class="hr2 ${big ? '' : 'sm'}"><span class="hl">${t}</span><span class="big eng">${g.eng} %<small>engagés</small></span><span class="big rea">${g.rea} %<small>réalisés</small></span><div>${bar(g)}<div class="lg3"><span><i class="c-r"></i>Réalisés : ${g.re}</span><span><i class="c-e"></i>En cours : ${g.ec}</span><span><i class="c-a"></i>À engager : ${g.ae}</span>${g.ab ? `<span>${pl(g.ab, 'abandonné')}, non compté${g.ab > 1 ? 's' : ''}</span>` : ''}</div></div></div>`;
+const heads = s => { const os = O.filter(o => o.s === s), all = [...R.values()].filter(r => r.s === s); return CONFIG.priorites[s.ty] ? hrow('Résultats ' + CONFIG.priorites[s.ty].join(', '), stat(os.flatMap(o => o.r)), 1) + hrow(`Tout le ${e(s.l0.replace(/ 20\d\d-20\d\d$/, ''))}<br><span class="s">toutes priorités</span>`, stat(all)) : hrow('Tous les résultats', stat(all), 1); };
+const syn = all => `<div class="syn">${STR.map(x => { const os = O.filter(o => o.s === x), zz = os.flatMap(o => o.r).filter(orph).length; return `<section class="sc"><h2>${e(x.l0)}</h2>${heads(x)}<table class="ot"><tbody>${os.map(o => { const g = stat(o.r), n = all(o).length; return `<tr><td>${e(o.t)}</td><td class="num"><b>${n}</b> <span class="s">${n > 1 ? 'liés' : 'lié'}</span></td><td class="num"><b class="eng">${g.eng} %</b> · <b class="rea">${g.rea} %</b></td></tr>`; }).join('')}</tbody></table><button class="go" id="go-${x.id}" data-md="${x.id}"><b>${zz}</b> ${zz > 1 ? 'résultats' : 'résultat'} sans projet ni action<span>Voir le détail</span></button></section>`; }).join('')}</div>${NOTE}`;
+const NOTE = '<p class="s" style="margin-top:10px">Engagés : réalisés, ou reliés à un projet, une action ou un sujet hors référencement. Les abandonnés ne comptent pas. Les chiffres bougent en direct pendant l’atelier.</p>';
 const of = r => (byR.get(r.k) || []).filter(p => !isS(p)), ofS = r => (byR.get(r.k) || []).filter(isS), ora = r => !r.at && !of(r).length && ofS(r).length > 0, ofO = o => [...new Set(o.r.flatMap(of))], orph = r => !r.at && !of(r).length && !ofS(r).length;
 const nb = (a, t) => a.filter(p => p.n === t).length, ptodo = p => [...p.l.keys()].filter(r => R.has(r) && !D.has(dk(p.id, r))).length;
 const agent = w => AG.get(+w) || (+w ? 'Agent #' + w : ''), name = w => w, H = () => G.flatMap(g => g.his), passed = id => H().some(h => h.p === id && h.s === 'T');
@@ -305,11 +328,13 @@ const isAn = g => !!g && me === 'a:' + g.id, grpMe = () => me && me.startsWith('
 const moi = () => !me || me === 'obs' ? '' : isAn(myG()) ? ('Animateur ' + myG().nom + (myG().anim ? ' (' + agent(myG().anim) + ')' : '')) : grpMe();
 const curG = () => myG() || G.find(g => g.id === gid) || G[0];
 const el = g => Math.max(0, Math.floor(now() - (t0[g.id] || g.deb + 3)));
-const canEdit = p => { const g = myG(); return (!!grpMe() && p.w.includes(grpMe())) || (isAn(g) && g.prj === p.id); };
+// saisie : dans l'onglet Atelier, l'animateur du groupe (ou l'administration déverrouillée) sur le projet en cours ; dans Mes projets, l'administration déverrouillée seulement
+const canEdit = p => { if (v === 'moi') return adm; const g = curG(); return !!g && g.prj === p.id && (isAn(g) || adm); };
+const lockF = (id, txt) => adm ? `<div class="demo row sp"><span>Saisie déverrouillée. Elle se reverrouille quand vous quittez cet onglet.</span><button id="lk" data-x="lk">Verrouiller</button></div>` : `<form class="demo row sp" id="${id}"><span>${txt}${bad ? '<br><span class="st r" role="alert">Mot de passe incorrect.</span>' : ''}</span><span class="row"><input id="pw-${id}" type="password" autocomplete="off" aria-label="Mot de passe" placeholder="Mot de passe"><button id="ul-${id}">Déverrouiller</button></span></form>`;
 const os = () => O.filter(o => !doc || o.s.id === doc), rs = () => os().flatMap(o => o.r);
 
 /* ---------- éléments d'affichage ---------- */
-const tag = p => `<span class="tag ${p.n}">${isS(p) ? HR : p.n}</span>`, at = r => r.at ? ' <span class="tag at">Atteint</span>' : '', pr = r => r.pr ? `<span class="pr P${r.pr}">P${r.pr}</span>` : '';
+const tag = p => `<span class="tag ${p.n}">${isS(p) ? HR : p.n}</span>`, at = r => r.at ? ` <span class="tag at ${r.at}">${r.at === 'A' ? 'Abandonné' : 'Réalisé'}</span>` : '', pr = r => r.pr ? `<span class="pr P${r.pr}">P${r.pr}</span>` : '';
 const filt = () => STR.length < 2 ? '' : `<div class="row" role="group" aria-label="Document"><button id="f-" data-doc="" class="${doc ? '' : 'on'}" aria-pressed="${!doc}">Tous</button>${STR.map(s => `<button id="f-${s.id}" data-doc="${s.id}" class="${doc === s.id ? 'on' : ''}" aria-pressed="${doc === s.id}">${e(s.l)}</button>`).join('')}</div>`;
 // document et grande orientation, en tête de chaque résultat
 const loc = x => `<span class="loc"><span class="doc ${x.s.ty}">${e(CONFIG.nomsTypes[x.s.ty])}</span><strong>${e(x.o.t)}</strong></span>`;
@@ -335,7 +360,7 @@ function wheel(g) {
     return (n === 1 ? `<circle cx="170" cy="170" r="150" fill="${fl}"/>` : `<path d="M170 170L${pt(a, 150)}A150 150 0 ${A > Math.PI ? 1 : 0} 1 ${pt(a + A, 150)}Z" fill="${fl}" stroke="var(--bg)" stroke-width="3"/>`) + (n < 5 ? `<text transform="rotate(${k} 170 170)" x="170" y="72" fill="${on ? '#fff' : 'var(--ink)'}" style="font-size:14px">${e(t)}</text>` : `<text transform="rotate(${k} 170 170) translate(170 82) rotate(90)" y="4" fill="${on ? '#fff' : 'var(--ink)'}" style="font-size:12px">${e(t)}</text>`);
   }).join('')}</g><circle cx="170" cy="170" r="22" fill="var(--bg)"/><path d="M152 2h36l-18 34z" fill="var(--bg)" stroke="var(--ink)" stroke-width="3"/></svg>`;
 }
-const notReady = () => `<div class="emp"><h3>L’atelier n’est pas encore ouvert</h3><p>L’administrateur doit composer les groupes et préparer l’atelier dans l’onglet Administration.</p></div>`;
+const notReady = () => `<div class="emp"><h3>L’atelier n’est pas encore ouvert</h3><p>L’administrateur doit composer les groupes et préparer l’atelier dans l’onglet Admin.</p></div>`;
 
 /* ---------- vues ---------- */
 // vue collective : relier un résultat à un projet (asc = 'r' + résultat) ou un projet à un résultat (asc = 'p' + projet)
@@ -376,26 +401,29 @@ const V = {
     const ch = myG() ? '' : `<div class="row" role="group" aria-label="Groupe">${G.map(x => `<button id="g-${x.id}" data-g="${x.id}" class="${x === g ? 'on' : ''}" aria-pressed="${x === g}">${e(x.nom)}</button>`).join('')}</div>`;
     const h2 = spin ? 'La roulette tourne' : p ? (mi ? 'C’est à vous de présenter' : name(g.por) + ' a la parole') : !M.length ? 'Ce groupe est vide' : rest ? (np ? (an ? 'À qui le tour ?' : 'En attente du tirage') : 'Place aux sujets hors référencement') : 'Le groupe a tout passé en revue';
     return `<div class="row sp"><div><h2>${e(h2)}</h2><p class="s">${e(g.nom)}, ${g.anim ? 'animé par ' + e(agent(g.anim)) : 'animateur non renseigné'}. ${act.length && !p && !spin ? 'Tour ' + (Math.min(...act.map(w => turns(w, x))) + 1) + '. ' : ''}Reste ${rt} après celui-ci.</p></div>${ch}</div>`.replace(p || spin ? '\u0000' : ' après celui-ci', '') + `
-    <div class="rl"><div>${wheel(g)}${an && !g.prj && !spin ? `<button id="go" class="pri go" data-x="go" ${rest ? '' : 'disabled'}>Lancer la roulette</button>` : ''}</div><div id="now">${p ? `${mi || !an ? `<div class="say ${mi ? '' : 'o'}"><p>${mi ? 'C’est à vous' : e(name(g.por)) + ' présente'}</p>${mi ? 'Présentez ' + (isS(p) ? 'le sujet' : 'le projet') + ', échangez avec le groupe, puis enregistrez vos choix.' : 'Écoutez et réagissez. Le groupement enregistre ses choix sur son poste.'}</div>` : ''}
-      <div class="row sp" style="margin-bottom:14px"><div><span class="tm" id="tm">0:00</span> <span class="s">sur ${mn(g.temps * 60)}</span></div>${an ? '<button id="sk" data-x="sk">Passer son tour</button>' : ''}</div>${card(p)}${an ? `<button id="nx" class="pri go" data-x="nx" ${t ? 'disabled' : ''}>${t ? 'Encore ' + pl(t, 'résultat') + ' à traiter' : rest ? 'Terminé, relancer la roulette' : 'Terminer'}</button>` : ''}`
-      : `<div class="emp"><h3>${spin ? 'Qui va présenter ?' : rest ? (an ? 'La roulette choisit un groupement, puis un de ses ' + (np ? 'projets' : 'sujets') : 'Le groupement et son ' + (np ? 'projet' : 'sujet') + ' s’afficheront ici') : M.length ? 'Tout a été examiné' : 'Aucun membre'}</h3><p>${spin ? '' : rest ? '' : M.length ? 'Rendez-vous dans la vue collective.' : 'Composez le groupe dans l’onglet Administration.'}</p></div>`}</div></div>`;
+    <div class="rl"><div>${wheel(g)}${an && !g.prj && !spin ? `<button id="go" class="pri go" data-x="go" ${rest ? '' : 'disabled'}>Lancer la roulette</button>` : ''}</div><div id="now">${p ? `${mi || !an ? `<div class="say ${mi ? '' : 'o'}"><p>${mi ? 'C’est à vous' : e(name(g.por)) + ' présente'}</p>${mi ? 'Présentez ' + (isS(p) ? 'le sujet' : 'le projet') + ' et échangez avec le groupe. L’animateur enregistre les choix.' : 'Écoutez et réagissez. L’animateur enregistre les choix.'}</div>` : ''}
+      <div class="row sp" style="margin-bottom:14px"><div><span class="tm" id="tm">0:00</span> <span class="s">sur ${mn(g.temps * 60)}</span></div>${an ? '<button id="sk" data-x="sk">Passer son tour</button>' : ''}</div>${card(p)}${!an ? `<details class="sec" ${adm || bad ? 'open' : ''}><summary>Saisie par l’administration</summary>${lockF('pfr', 'Réservé à l’administration, en l’absence de l’animateur.')}</details>` : ''}${an ? `<button id="nx" class="pri go" data-x="nx" ${t ? 'disabled' : ''}>${t ? 'Encore ' + pl(t, 'résultat') + ' à traiter' : rest ? 'Terminé, relancer la roulette' : 'Terminer'}</button>` : ''}`
+      : `<div class="emp"><h3>${spin ? 'Qui va présenter ?' : rest ? (an ? 'La roulette choisit un groupement, puis un de ses ' + (np ? 'projets' : 'sujets') : 'Le groupement et son ' + (np ? 'projet' : 'sujet') + ' s’afficheront ici') : M.length ? 'Tout a été examiné' : 'Aucun membre'}</h3><p>${spin ? '' : rest ? '' : M.length ? 'Rendez-vous dans la vue collective.' : 'Composez le groupe dans l’onglet Admin.'}</p></div>`}</div></div>`;
   },
   moi() {
-    if (!SNAP) return notReady(); if (me === 'obs') return '<div class="emp"><h3>Vous êtes en mode observateur</h3><p>Changez de poste en haut à droite pour voir vos projets.</p></div>';
-    const g0 = myG(), sel = isAn(g0) ? `<label class="row" style="margin-bottom:18px">Vous êtes animateur. Afficher les projets de <select id="ag"><option value="">Choisir un groupement</option>${g0.mem.map(x => `<option ${x === agrp ? 'selected' : ''}>${e(x)}</option>`).join('')}</select></label>` : ''; if (sel && !agrp) return sel;
-    const l0 = mine(grpMe()), ls = mineS(grpMe()), l = [...l0, ...ls], t = l.reduce((s, p) => s + ptodo(p), 0);
-    return sel + `<h2>${e(grpMe())} : ${l.length ? [l0.length || !ls.length ? pl(l0.length, 'projet ou action', 'projets et actions') : '', ls.length ? pl(ls.length, 'sujet') + ' hors référencement' : ''].filter(Boolean).join(', ') : 'aucun projet ni action'}</h2><p class="s">Validez chaque résultat identifié ou proposé, retirez ceux qui ne conviennent pas, ajoutez ceux qui manquent.</p>${l.map(card).join('')}${l.length ? `<div class="end">${t ? 'Il reste ' + pl(t, 'résultat') + ' à traiter.' : 'Tous vos résultats sont traités.'}</div>` : ''}`;
+    if (!SNAP) return notReady();
+    const gs = [...new Set([...P.flatMap(p => p.w), ...S.flatMap(p => p.w)])].sort((a, b) => cmp(name(a), name(b))), w = vg || grpMe();
+    const sel = `<label class="row" style="margin-bottom:18px">Afficher les projets de <select id="vg"><option value="">Choisir un groupement</option>${gs.map(x => `<option value="${e(x)}" ${x === w ? 'selected' : ''}>${e(name(x))}</option>`).join('')}</select></label>`;
+    const lock = lockF('pfm', '<strong>Lecture seule.</strong> Les choix se saisissent dans l’onglet Atelier, par l’animateur. Mot de passe pour corriger ici.');
+    if (!w) return lock + sel;
+    const l0 = mine(w), ls = mineS(w), l = [...l0, ...ls], t = l.reduce((s, p) => s + ptodo(p), 0);
+    return lock + sel + `<h2>${e(name(w))} : ${l.length ? [l0.length || !ls.length ? pl(l0.length, 'projet ou action', 'projets et actions') : '', ls.length ? pl(ls.length, 'sujet') + ' hors référencement' : ''].filter(Boolean).join(', ') : 'aucun projet ni action'}</h2>${l.map(card).join('')}${l.length ? `<div class="end">${t ? 'Il reste ' + pl(t, 'résultat') + ' à traiter.' : 'Tous les résultats sont traités.'}</div>` : ''}`;
   },
   mur() {
-    if (!SNAP) return notReady(); if (!STR.length) return ''; const s = STR.find(x => x.id === mdoc) || STR[0], os = O.filter(o => o.s === s), rg = ['PEPS', 'AV', 'HR'], all = o => [...ofO(o), ...new Set(o.r.flatMap(ofS))].sort((a, b) => rg.indexOf(a.n) - rg.indexOf(b.n) || cmp(a.t, b.t)), mx = Math.max(1, ...O.map(o => all(o).length));
-    const rr = os.flatMap(o => o.r), z = [...rr.filter(orph), ...rr.filter(ora)], t = rr.filter(x => x.at).length, np = [...P, ...S].filter(p => !(byP.get(p.id) || []).length);
+    if (!SNAP) return notReady(); if (!STR.length) return ''; const Y = mdoc === 'Y', s = STR.find(x => x.id === mdoc) || STR[0], os = O.filter(o => o.s === s), rg = ['PEPS', 'AV', 'HR'], all = o => [...ofO(o), ...new Set(o.r.flatMap(ofS))].sort((a, b) => rg.indexOf(a.n) - rg.indexOf(b.n) || cmp(a.t, b.t)), mx = Math.max(1, ...O.map(o => all(o).length));
+    const rr = os.flatMap(o => o.r), z = rr.filter(orph), t = rr.filter(x => x.at).length, np = [...P, ...S].filter(p => !(byP.get(p.id) || []).length);
     const list = (k, l) => `<ul class="li">${(full[k] ? l : l.slice(0, 5)).join('')}</ul>${l.length > 5 ? `<button class="more" id="full-${k}" data-full="${k}">${full[k] ? 'Réduire la liste' : 'Voir tout (' + l.length + ')'}</button>` : ''}`;
     const lk = last && PM.get(last.p), lr = last && R.get(last.r);
-    return `${lk && lr && D.has(dk(last.p, last.r)) ? `<div class="done row sp" role="status"><span><strong>Lien ajouté :</strong> ${e(lk.t)} est relié à « ${e(lr.t)} ».</span><button id="lu" data-x="lu">Annuler</button></div>` : ''}${adm ? '<div class="demo row sp"><span>Association déverrouillée. Elle se reverrouille quand vous quittez cet onglet.</span><button id="lk" data-x="lk">Verrouiller</button></div>' : ''}<div class="sub" role="group" aria-label="Document">${STR.map(x => `<button id="md-${x.id}" data-md="${x.id}" class="${x === s ? 'cur' : ''}" aria-pressed="${x === s}">${e(x.l)}</button>`).join('')}</div>
-    <section><h2>Projets et actions liés à chaque grande orientation</h2><div class="lgd"><span><i class="PEPS"></i>Projets PEPS</span><span><i class="AV"></i>Actions AV</span>${HASJ ? '<span><i class="HR"></i>Sujets hors référencement</span>' : ''}<span>Touchez une barre pour voir le détail.</span></div>
-    ${os.map(o => { const l = all(o), x = open === o.k; return `<button class="br" id="o-${e(o.k)}" data-open="${e(o.k)}" aria-expanded="${x}"><span>${e(o.t)}</span><span class="bb">${[['PEPS', 'projet'], ['AV', 'action'], ['HR', 'sujet']].map(([n, w]) => { const c = nb(l, n); return c ? `<i class="${n}" style="width:calc((100% - 70px)*${c / mx})" title="${pl(c, w)}${n === 'HR' ? ' hors référencement' : ' ' + n}">${c}</i>` : ''; }).join('')}<b>${l.length}</b></span></button>${x ? `<ul class="bd">${l.map(p => `<li>${tag(p)} ${e(p.t)} <span class="s">${e(p.w.join(', '))}</span><div class="s">${o.r.filter(y => (byP.get(p.id) || []).includes(y.k)).map(y => e(y.t)).join('<br>')}</div></li>`).join('') || '<li>Aucun projet, action ni sujet relié.</li>'}</ul>` : ''}`; }).join('')}</section>
-    <section class="b"><h2><b class="rd">${z.length}</b> ${z.length > 1 ? 'résultats' : 'résultat'} sans projet ni action</h2>${t ? `<p class="s">${pl(t, 'résultat déjà atteint n’est pas compté', 'résultats déjà atteints ne sont pas comptés')} ici.</p>` : ''}${list('a', z.map(y => `<li class="${ofS(y).length ? 'orl' : ''}">${ascBtn('r' + y.k, `${pr(y)}${e(y.t)}<span class="s" style="display:block">${e(y.o.t)}</span>${ofS(y).length ? `<b>Hors référencement : ${ofS(y).map(p => e(p.t) + (p.w.length ? ' (' + e(p.w.join(', ')) + ')' : '')).join(', ')}</b>` : ''}`, 'Associer un projet')}</li>`))}</section>
-    <section class="b"><h2><b class="rd">${np.length}</b> ${np.length > 1 ? 'projets et actions' : 'projet ou action'} sans aucun lien stratégique</h2><p class="s">Ni avec le SDACR, toutes priorités comprises, ni avec le Projet d’Établissement. La liste est la même dans les deux onglets.</p>${list('q', np.map(p => `<li>${ascBtn('p' + p.id, `${tag(p)} ${e(p.t)} <span class="s">${e(p.w.join(', ') || 'Sans groupement')}</span>`, 'Ajouter un lien')}</li>`))}</section>`;
+    return `${lk && lr && D.has(dk(last.p, last.r)) ? `<div class="done row sp" role="status"><span><strong>Lien ajouté :</strong> ${e(lk.t)} est relié à « ${e(lr.t)} ».</span><button id="lu" data-x="lu">Annuler</button></div>` : ''}${adm ? '<div class="demo row sp"><span>Association déverrouillée. Elle se reverrouille quand vous quittez cet onglet.</span><button id="lk" data-x="lk">Verrouiller</button></div>' : ''}<div class="sub" role="group" aria-label="Document">${STR.map(x => `<button id="md-${x.id}" data-md="${x.id}" class="${!Y && x === s ? 'cur' : ''}" aria-pressed="${!Y && x === s}">${e(x.l)}</button>`).join('')}${STR.length > 1 ? `<button id="md-Y" data-md="Y" class="${Y ? 'cur' : ''}" aria-pressed="${Y}">Synthèse ${STR.map(x => x.ty === 'SDACR' ? 'SDACR' : 'PE').join(' et ')}</button>` : ''}</div>
+    ${Y ? syn(all) : `<div class="hero">${heads(s)}${NOTE}</div>`}${Y ? '' : `<section><h2>Projets et actions liés à chaque grande orientation</h2><div class="lgd"><span><i class="PEPS"></i>Projets PEPS</span><span><i class="AV"></i>Actions AV</span>${HASJ ? '<span><i class="HR"></i>Sujets hors référencement</span>' : ''}<span>Touchez une barre pour voir le détail.</span></div>
+    ${os.map(o => { const l = all(o), x = open === o.k; return `<button class="br" id="o-${e(o.k)}" data-open="${e(o.k)}" aria-expanded="${x}"><span>${e(o.t)}</span><span class="bb">${[['PEPS', 'projet'], ['AV', 'action'], ['HR', 'sujet']].map(([n, w]) => { const c = nb(l, n); return c ? `<i class="${n}" style="width:calc((100% - 70px)*${c / mx})" title="${pl(c, w)}${n === 'HR' ? ' hors référencement' : ' ' + n}">${c}</i>` : ''; }).join('')}<b>${l.length}</b></span>${(g => `<span class="mi">${bar(g)}<span><b class="eng">${g.eng} %</b> engagés · <b class="rea">${g.rea} %</b> réalisés</span></span>`)(stat(o.r))}</button>${x ? `<ul class="bd">${l.map(p => `<li>${tag(p)} ${e(p.t)} <span class="s">${e(p.w.join(', '))}</span><div class="s">${o.r.filter(y => (byP.get(p.id) || []).includes(y.k)).map(y => e(y.t)).join('<br>')}</div></li>`).join('') || '<li>Aucun projet, action ni sujet relié.</li>'}</ul>` : ''}`; }).join('')}</section>
+    <section class="b"><h2><b class="rd">${z.length}</b> ${z.length > 1 ? 'résultats' : 'résultat'} sans projet ni action</h2>${t ? `<p class="s">${pl(t, 'résultat réalisé ou abandonné n’est pas compté', 'résultats réalisés ou abandonnés ne sont pas comptés')} ici.</p>` : ''}${list('a', z.map(y => `<li class="${ofS(y).length ? 'orl' : ''}">${ascBtn('r' + y.k, `${pr(y)}${e(y.t)}<span class="s" style="display:block">${e(y.o.t)}</span>${ofS(y).length ? `<b>Hors référencement : ${ofS(y).map(p => e(p.t) + (p.w.length ? ' (' + e(p.w.join(', ')) + ')' : '')).join(', ')}</b>` : ''}`, 'Associer un projet')}</li>`))}</section>`}
+    <section class="b"><h2><b class="rd">${np.length}</b> ${np.length > 1 ? 'projets et actions' : 'projet ou action'} sans aucun lien stratégique</h2><p class="s">Ni avec le SDACR, toutes priorités comprises, ni avec le Projet d’Établissement. La liste est la même dans tous les onglets.</p>${list('q', np.map(p => `<li>${ascBtn('p' + p.id, `${tag(p)} ${e(p.t)} <span class="s">${e(p.w.join(', ') || 'Sans groupement')}</span>`, 'Ajouter un lien')}</li>`))}</section>`;
   },
   adm() {
     const Q = [...D.entries()].filter(([, d]) => d.a !== 'v' && PM.has(d.p) && R.has(d.r)), w = Q.filter(([, d]) => !d.s).length;
@@ -532,11 +560,13 @@ document.addEventListener('click', ev => {
 });
 document.addEventListener('submit', ev => { ev.preventDefault();
   if (ev.target.id === 'nf') { const t = $('nt').value.trim().replace(/\s+/g, ' '), w = $('ngp').value, k = asc && asc.slice(1); if (!t || !k || !adm || busy) return; return void act(async () => { await newSubject(t, w, k); asc = null; aq = nt = ngp = ''; }); }
+  if (ev.target.id === 'pfm' || ev.target.id === 'pfr') { const i = $('pw-' + ev.target.id); adm = i.value === CONFIG.motDePasse; bad = !adm; i.value = ''; draw(); if (bad) $('pw-' + ev.target.id).focus(); return; }
   if (ev.target.id === 'pf2') { adm = $('pw2').value === CONFIG.motDePasse; bad = !adm; $('pw2').value = ''; draw(); $(adm ? 'aq' : 'pw2').focus(); return; } if (ev.target.id !== 'pf') return; adm = $('pw').value === CONFIG.motDePasse; bad = !adm; $('pw').value = ''; draw(); if (bad) $('pw').focus(); else loadRecap().then(loadMeo).then(loadSuj).then(() => { compute(); if (v === 'adm') softDraw(); }, x => toast('Lecture impossible : ' + (x.message || x), true)); });
 document.addEventListener('change', ev => {
   const t = ev.target, d = t.dataset; if (t.tagName === 'SELECT') t.blur();
   if (d.m) { const x = D.get(d.m), tx = t.value.trim(); if (x && tx !== x.m) { x.m = tx; write(x.ids.map(i => ['UpdateRecord', CONFIG.tableDecisions, i, rec({motif: tx})])).catch(y => toast('Échec : ' + (y.message || y), true)); } return; }
   if (t.id === 'ag') { agrp = t.value; pick = null; return draw(); }
+  if (t.id === 'vg') { vg = t.value; pick = null; return draw(); }
   if (!adm) return;
   if (d.an) return void act(() => write([upG(G.find(g => g.id === +d.an), {anim: +t.value})]));
   if (t.id === 'dur') return void act(() => write(G.map(g => upG(g, {temps: +t.value}))));
