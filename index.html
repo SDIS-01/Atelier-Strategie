@@ -188,7 +188,7 @@ async function loadRecap() {
   for (const s of STR) {
     const raw = await api.fetchTable(s.id), c = s.c = cols(raw, CONFIG.recap), ro = await reader(s.id, raw, c.obj), rr = await reader(s.id, raw, c.res), rp = await reader(s.id, raw, c.prio), o = new Map();
     const only = CONFIG.priorites[s.ty]; s.l0 = s.l; if (only) s.l += ' (' + only.join(', ') + ')'; s.n0 = 0;
-    s.raw = raw; s.miss = Object.keys(CONFIG.recap).filter(k => (k !== 'prio' || only) && !c[k]).map(k => CONFIG.recap[k][0]);
+    s.raw = raw; s.miss = Object.keys(CONFIG.recap).filter(k => (k !== 'prio' || only) && k !== 'fait' && !c[k]).map(k => CONFIG.recap[k][0]);
     raw.id.forEach((id, i) => { const t = rr(i), pp = (rp(i).toUpperCase().match(/P\s*([123])/) || [])[1] || ''; if (!t) return; const hid = !!only && !only.includes('P' + pp), ob = ro(i) || 'Sans orientation'; if (hid) s.n0++;
       if (!hid && !o.has(ob)) o.set(ob, {k: s.id + '|' + ob, s, t: ob, r: []});
       const x = {k: rk(s.id, id), s, id, i, t, c: code(t), hid, o: hid ? {t: ob} : o.get(ob), at: c.fait ? raw[c.fait][i] === true : false, pr: pp};
