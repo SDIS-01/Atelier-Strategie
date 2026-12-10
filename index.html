@@ -90,13 +90,14 @@ header button.who{background:#84101a;border-color:#fff;color:#fff}
 .big{font-size:46px;font-weight:700;line-height:1;white-space:nowrap}.big small{display:block;font-size:14px;font-weight:400;color:var(--soft);margin-top:6px}.eng{color:#9a6a00}.rea{color:#22663f}
 .st3{display:flex;height:16px;border-radius:8px;overflow:hidden;background:var(--zone)}.st3 i{display:block}.c-r{background:#3f8a5c}.c-e{background:#e0a530}.c-a{background:#f1bcb4}
 .lg3{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:14px;color:var(--soft);margin-top:8px}.lg3 i{display:inline-block;width:12px;height:12px;border-radius:2px;margin-right:6px;vertical-align:-1px}
-.hr2{display:grid;grid-template-columns:150px minmax(135px,auto) minmax(135px,auto) minmax(0,1fr);gap:18px;align-items:center;padding:8px 0}.hr2+.hr2{border-top:1px solid var(--line);margin-top:6px;padding-top:14px}.hl{font-weight:700;line-height:1.3}.hr2.sm .big{font-size:32px}
+.hr2{display:grid;grid-template-columns:150px minmax(135px,auto) minmax(135px,auto) minmax(0,1fr);gap:18px;align-items:center;padding:8px 0}.hr2+.hr2{border-top:1px solid var(--line);margin-top:6px;padding-top:14px}.hl{font-weight:700;line-height:1.3}.hr2.sm .big{font-size:32px}.hr2.sm{background:#f2f1ef;border-radius:6px;padding:12px 14px;margin:8px -14px 0}.hr2+.hr2.sm{border-top:0}
 .br{grid-template-columns:minmax(0,300px) minmax(0,1fr) 190px}.mi{display:grid;gap:4px;font-weight:400;font-size:14px}.mi .st3{height:8px}.mi b{font-weight:700}.bd{padding-left:326px}
 .syn{display:grid;grid-template-columns:1fr 1fr;gap:22px}.syn>section{margin-top:0}.sc{border:1px solid var(--line);border-radius:8px;padding:18px}.sc .hr2{grid-template-columns:110px auto auto minmax(0,1fr);row-gap:8px}.sc .hr2>div{grid-column:1/-1}.sc .big{font-size:34px}.sc .hr2.sm .big{font-size:26px}
 .ot{width:100%;border-collapse:collapse;margin-top:14px;font-size:15px}.ot td{padding:9px 4px;border-top:1px solid var(--line)}.ot .num{text-align:right;white-space:nowrap}
 .gsy{display:flex;gap:8px;align-items:baseline;width:100%;margin-top:14px;text-align:left;border-color:#c8202c;background:var(--redz)}.gsy b{color:var(--red);font-size:22px}.gsy span{margin-left:auto;font-weight:700;color:var(--red);text-decoration:underline}
 .tag.at.A{background:#6b6b6b}
 .names{display:flex;flex-wrap:wrap;gap:8px}.names button{white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+.vgs{margin-bottom:22px}.vgs section.b{margin-top:12px}.names button.on{background:var(--red);color:#fff;border-color:var(--red)}
 .sec{margin-top:14px}.sec summary{cursor:pointer;padding:8px 0;color:var(--soft);font-size:14px}
 @media(max-width:900px){.syn{grid-template-columns:minmax(0,1fr)}.hr2{grid-template-columns:120px auto auto minmax(0,1fr)}.hr2>div{grid-column:1/-1}}
 @media(max-width:700px){.br{grid-template-columns:minmax(0,1fr)}.bd{padding-left:12px}}
@@ -312,7 +313,7 @@ const bar = g => `<span class="st3" role="img" aria-label="${g.re} réalisés, $
 const hrow = (t, g, big) => `<div class="hr2 ${big ? '' : 'sm'}"><span class="hl">${t}</span><span class="big eng">${g.eng} %<small>engagés</small></span><span class="big rea">${g.rea} %<small>réalisés</small></span><div>${bar(g)}<div class="lg3"><span><i class="c-r"></i>Réalisés : ${g.re}</span><span><i class="c-e"></i>En cours : ${g.ec}</span><span><i class="c-a"></i>À engager : ${g.ae}</span>${g.ab ? `<span>${pl(g.ab, 'abandonné')}, non compté${g.ab > 1 ? 's' : ''}</span>` : ''}</div></div></div>`;
 const heads = s => { const os = O.filter(o => o.s === s), all = [...R.values()].filter(r => r.s === s); return CONFIG.priorites[s.ty] ? hrow('Résultats ' + CONFIG.priorites[s.ty].join(', '), stat(os.flatMap(o => o.r)), 1) + hrow(`Tout le ${e(s.l0.replace(/ 20\d\d-20\d\d$/, ''))}<br><span class="s">toutes priorités</span>`, stat(all)) : hrow('Tous les résultats', stat(all), 1); };
 const syn = all => `<div class="syn">${STR.map(x => { const os = O.filter(o => o.s === x), zz = os.flatMap(o => o.r).filter(orph).length; return `<section class="sc"><h2>${e(x.l0)}</h2>${heads(x)}<table class="ot"><tbody>${os.map(o => { const g = stat(o.r), n = all(o).length; return `<tr><td>${e(o.t)}</td><td class="num"><b>${n}</b> <span class="s">${n > 1 ? 'liés' : 'lié'}</span></td><td class="num"><b class="eng">${g.eng} %</b> · <b class="rea">${g.rea} %</b></td></tr>`; }).join('')}</tbody></table><button class="gsy" id="go-${x.id}" data-md="${x.id}"><b>${zz}</b> ${zz > 1 ? 'résultats' : 'résultat'} sans projet ni action<span>Voir le détail</span></button></section>`; }).join('')}</div>${NOTE}`;
-const NOTE = '<p class="s" style="margin-top:10px">Engagés : réalisés, ou reliés à un projet, une action ou un sujet hors référencement. Les abandonnés ne comptent pas. Les chiffres bougent en direct pendant l’atelier.</p>';
+const NOTE = '<p class="s" style="margin-top:10px">Engagés : réalisés, ou reliés à un projet, une action ou un sujet hors référencement.</p>';
 const of = r => (byR.get(r.k) || []).filter(p => !isS(p)), ofS = r => (byR.get(r.k) || []).filter(isS), ora = r => !r.at && !of(r).length && ofS(r).length > 0, ofO = o => [...new Set(o.r.flatMap(of))], orph = r => !r.at && !of(r).length && !ofS(r).length;
 const nb = (a, t) => a.filter(p => p.n === t).length, ptodo = p => [...p.l.keys()].filter(r => R.has(r) && !D.has(dk(p.id, r))).length;
 const agent = w => AG.get(+w) || (+w ? 'Agent #' + w : ''), name = w => w, H = () => G.flatMap(g => g.his), passed = id => H().some(h => h.p === id && h.s === 'T');
@@ -408,9 +409,10 @@ const V = {
   moi() {
     if (!SNAP) return notReady();
     const gs = [...new Set([...P.flatMap(p => p.w), ...S.flatMap(p => p.w)])].sort((a, b) => cmp(name(a), name(b))), w = vg || grpMe();
-    const sel = `<label class="row" style="margin-bottom:18px">Afficher les projets de <select id="vg"><option value="">Choisir un groupement</option>${gs.map(x => `<option value="${e(x)}" ${x === w ? 'selected' : ''}>${e(name(x))}</option>`).join('')}</select></label>`;
+    const tg = x => `<button id="vg-${e(x).replace(/\W/g, '_')}" data-vg="${e(x)}" class="${x === w ? 'on' : ''}" aria-pressed="${x === w}">${e(name(x))}</button>`, inG = new Set(G.flatMap(g => g.mem)), hors = gs.filter(x => !inG.has(x));
+    const sel = `<div class="vgs">${G.filter(g => g.mem.length).map(g => `<section class="b"><h3>${e(g.nom)}${g.anim ? ' : ' + e(agent(g.anim)) : ''}</h3><div class="names">${g.mem.map(tg).join('')}</div></section>`).join('')}${hors.length ? `<section class="b"><h3>Sans groupe</h3><div class="names">${hors.map(tg).join('')}</div></section>` : ''}</div>`;
     const lock = lockF('pfm', '<strong>Lecture seule.</strong> Les choix se saisissent dans l’onglet Atelier, par l’animateur. Mot de passe pour corriger ici.');
-    if (!w) return lock + sel;
+    if (!w) return lock + '<h2>Choisissez un groupement</h2>' + sel;
     const l0 = mine(w), ls = mineS(w), l = [...l0, ...ls], t = l.reduce((s, p) => s + ptodo(p), 0);
     return lock + sel + `<h2>${e(name(w))} : ${l.length ? [l0.length || !ls.length ? pl(l0.length, 'projet ou action', 'projets et actions') : '', ls.length ? pl(ls.length, 'sujet') + ' hors référencement' : ''].filter(Boolean).join(', ') : 'aucun projet ni action'}</h2>${l.map(card).join('')}${l.length ? `<div class="end">${t ? 'Il reste ' + pl(t, 'résultat') + ' à traiter.' : 'Tous les résultats sont traités.'}</div>` : ''}`;
   },
@@ -479,7 +481,7 @@ function draw() {
   stale = false; const a = document.activeElement, id = a && a.id, ty = a && a.tagName === 'INPUT' ? {v: a.value, s: a.selectionStart} : null, own = !!(ty && m.contains(a));
   $('id').innerHTML = me && ready ? `<span>${me === 'obs' ? 'Observateur' : e(isAn(myG()) ? 'Animateur, ' + myG().nom : grpMe())}</span><button class="who" id="chg" data-x="chg">Changer</button>` : '';
   const admin = v === 'adm', ban = PB.length ? `<div class="ban"><strong>À corriger dans Grist :</strong><ul>${PB.map(x => `<li>${e(x)}</li>`).join('')}</ul></div>` : '';
-  m.innerHTML = ban + (!me && ['rou', 'moi', 'hr'].includes(v) && ready && G.length ? V.who() : V[v]());
+  m.innerHTML = ban + (!me && ['rou', 'hr'].includes(v) && ready && G.length ? V.who() : V[v]());
   if (admin && !adm) m.querySelectorAll('button,select').forEach(x => { if (!x.closest('.lock')) x.disabled = true; });
   document.querySelectorAll('nav button').forEach(b => b.dataset.v === v ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current'));
   const n = id && $(id); if (n) { if (own && n.tagName === 'INPUT') { n.value = ty.v; } n.focus({preventScroll: true}); if (own && n.setSelectionRange) try { n.setSelectionRange(ty.s, ty.s); } catch (x) {} } tick();
@@ -533,6 +535,7 @@ document.addEventListener('click', ev => {
   const b = ev.target.closest('button'); if (!b || b.disabled || !ready) return; const d = b.dataset;
   if (d.v) { if (d.v !== v) { asc = null; last = null; adm = bad = false; conf = null; } v = d.v; pick = null; clearTimeout(spin); spin = 0; return draw(); }
   if (busy) return;
+  if (d.vg) { vg = d.vg; pick = null; return draw(); }
   if (d.me) { me = d.me; store.set(me); agrp = ''; return draw(); }
   if (d.doc !== undefined) { doc = d.doc; open = null; return draw(); }
   if (d.a) { const p = PM.get(pid(d.p)); if (d.a === 'a') { pick = null; q = ''; } return void act(() => decide(p, d.r, d.a)); }
