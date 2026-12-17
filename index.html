@@ -109,6 +109,18 @@ nav button{background:#ebe3de;color:#5d524b}nav button:hover{background:#e2d7d0}
 header :focus-visible{outline-color:#8e3a41}header button.who{background:#fff;border-color:var(--line);color:var(--ink)}
 .c-r{background:#86b898}.c-e{background:#f1cd7a}.c-a{background:#f4d8d2}.eng{color:#a2741c}.rea{color:#3d7a55}
 .pri:hover{background:#a04c52}.sub{border-bottom-width:2px}.say.o{background:#8a7b71}
+/* Mes projets : filtre document, vue tous groupements, impression */
+.tb{margin:4px 0 18px}.ph{display:none}.gp{margin-top:28px}.gp>h2{border-bottom:2px solid var(--line);padding-bottom:6px}
+@media print{
+  @page{size:A4;margin:12mm}
+  *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  body{font-size:10.5pt}header,#toast,.ban,.demo,.vgs,.tb,.foot,button,.lk input{display:none!important}
+  main{padding:0}.wrap{max-width:none;padding:0}
+  .ph{display:block;border-bottom:2px solid #8e3a41;padding-bottom:6px;margin-bottom:12px}.ph strong{font-size:16pt;color:#8e3a41}
+  .gp{margin-top:0}.gp+.gp{break-before:page}.gp>h2{font-size:15pt;break-after:avoid}
+  .card{break-inside:avoid;margin-top:10px}.card>.h{break-after:avoid}.lk,.og{break-inside:avoid}
+  .loc{font-size:11pt}.end{break-inside:avoid}
+}
 </style>
 </head>
 <body>
@@ -322,7 +334,9 @@ const heads = s => { const os = O.filter(o => o.s === s), all = [...R.values()].
 const syn = all => `<div class="syn">${STR.map(x => { const os = O.filter(o => o.s === x), zz = os.flatMap(o => o.r).filter(orph).length; return `<section class="sc"><h2>${e(x.l0)}</h2>${heads(x)}<table class="ot"><tbody>${os.map(o => { const g = stat(o.r), n = all(o).length; return `<tr><td>${e(o.t)}</td><td class="num"><b>${n}</b> <span class="s">${n > 1 ? 'liés' : 'lié'}</span></td><td class="num"><b class="eng">${g.eng} %</b> · <b class="rea">${g.rea} %</b></td></tr>`; }).join('')}</tbody></table><button class="gsy" id="go-${x.id}" data-md="${x.id}"><b>${zz}</b> ${zz > 1 ? 'résultats' : 'résultat'} sans projet ni action<span>Voir le détail</span></button></section>`; }).join('')}</div>${NOTE}`;
 const NOTE = '<p class="s" style="margin-top:10px">Engagés : réalisés, ou reliés à un projet, une action ou un sujet hors référencement.</p>';
 const of = r => (byR.get(r.k) || []).filter(p => !isS(p)), ofS = r => (byR.get(r.k) || []).filter(isS), ora = r => !r.at && !of(r).length && ofS(r).length > 0, ofO = o => [...new Set(o.r.flatMap(of))], orph = r => !r.at && !of(r).length && !ofS(r).length;
-const nb = (a, t) => a.filter(p => p.n === t).length, ptodo = p => [...p.l.keys()].filter(r => R.has(r) && !D.has(dk(p.id, r))).length;
+const nb = (a, t) => a.filter(p => p.n === t).length, ptodo = p => [...p.l.keys()].filter(r => R.has(r) && inDoc(r) && !D.has(dk(p.id, r))).length;
+// filtre par document (SDACR / PE), appliqué dans l'onglet Mes projets seulement
+const inDoc = r => v !== 'moi' || !doc || R.get(r).s.id === doc;
 const agent = w => AG.get(+w) || (+w ? 'Agent #' + w : ''), name = w => w, H = () => G.flatMap(g => g.his), passed = id => H().some(h => h.p === id && h.s === 'T');
 const revu = p => passed(p.id) || (p.l.size > 0 && !ptodo(p)), mine = w => P.filter(p => p.w.includes(w)), left = w => mine(w).filter(p => !passed(p.id) && !G.some(g => g.prj === p.id));
 const mineS = w => S.filter(p => p.w.includes(w)), leftS = w => mineS(w).filter(p => !p.v && !passed(p.id) && !G.some(g => g.prj === p.id));
@@ -349,11 +363,11 @@ const loc = x => `<span class="loc"><span class="doc ${x.s.ty}">${e(CONFIG.nomsT
 const ordR = (a, b) => STR.indexOf(R.get(a).s) - STR.indexOf(R.get(b).s) || cmp(R.get(a).o.t, R.get(b).o.t) || cmp(R.get(a).t, R.get(b).t);
 const TX = {v: 'Validé', r: 'Retiré', a: 'Ajouté'};
 function card(p) {
-  const ed = canEdit(p);
+  const ed = canEdit(p), al = p.all.filter(inDoc);
   const ln = r => { const x = R.get(r), d = D.get(dk(p.id, r)), b = (a, t, c) => `<button id="${a}-${p.id}-${r}" data-a="${a}" data-p="${p.id}" data-r="${e(r)}" class="${c || ''}">${t}</button>`;
     return `<div class="lk ${x.s.ty} ${ori(p, r) === 'C' ? 'sur' : ''} ${d && d.a === 'r' ? 'ret' : ''}"><div>${loc(x)}<div>${pr(x)}<span class="t">${e(x.t)}</span>${at(x)}</div></div><div class="row">${d ? `<span class="st ${d.a}">${TX[d.a]}${d.s === 'no' ? ', refusé' : d.s === 'ok' ? ', accepté' : ''}</span>${ed ? b('u', 'Annuler') : ''}` : ed ? b('v', 'Valider', 'pri') + b('r', 'Retirer') : '<span class="st">À confirmer</span>'}</div>${d && d.a === 'r' ? (ed ? `<input id="m-${p.id}-${r}" data-m="${e(dk(p.id, r))}" aria-label="Motif du retrait" placeholder="Motif du retrait (facultatif)" value="${e(d.m)}">` : d.m ? `<div class="s">Motif : ${e(d.m)}</div>` : '') : ''}</div>`; };
-  return `<article class="card ${isS(p) ? 'hr' : ''}"><div class="h">${tag(p)}<h3>${e(p.t)}</h3><span class="s">${pl((byP.get(p.id) || []).length, 'résultat relié', 'résultats reliés')}</span></div>${p.all.length ? '' : '<p class="foot" style="color:var(--red)">Aucun résultat identifié ni proposé pour l’instant.</p>'}
-  ${['E', 'C', 'A'].map(o => { const l = p.all.filter(r => ori(p, r) === o).sort(ordR); return l.length ? `<div class="og ${o}">${ORI[o]}</div>${l.map(ln).join('')}` : ''; }).join('')}
+  return `<article class="card ${isS(p) ? 'hr' : ''}"><div class="h">${tag(p)}<h3>${e(p.t)}</h3><span class="s">${pl((byP.get(p.id) || []).filter(inDoc).length, 'résultat relié', 'résultats reliés')}</span></div>${al.length ? '' : `<p class="foot" style="color:var(--red)">${p.all.length ? 'Aucun lien avec ' + e((STR.find(s => s.id === doc) || {}).l0 || 'ce document') + '.' : 'Aucun résultat identifié ni proposé pour l’instant.'}</p>`}
+  ${['E', 'C', 'A'].map(o => { const l = al.filter(r => ori(p, r) === o).sort(ordR); return l.length ? `<div class="og ${o}">${ORI[o]}</div>${l.map(ln).join('')}` : ''; }).join('')}
   ${ed ? `<div class="foot"><button id="add-${p.id}" data-pick="${p.id}" aria-expanded="${pick === p.id}">${pick === p.id ? 'Fermer la liste' : 'Ajouter un résultat'}</button>${pick === p.id ? `<div class="pick"><input id="q" type="search" aria-label="Rechercher un résultat" placeholder="Rechercher un résultat ou une orientation" value="${e(q)}"><div class="opts" id="opts">${opts(p)}</div></div>` : ''}</div>` : ''}</article>`;
 }
 function opts(p) {
@@ -417,11 +431,18 @@ const V = {
     if (!SNAP) return notReady();
     const gs = [...new Set([...P.flatMap(p => p.w), ...S.flatMap(p => p.w)])].sort((a, b) => cmp(name(a), name(b))), w = vg || grpMe();
     const tg = x => `<button id="vg-${e(x).replace(/\W/g, '_')}" data-vg="${e(x)}" class="${x === w ? 'on' : ''}" aria-pressed="${x === w}">${e(name(x))}</button>`, inG = new Set(G.flatMap(g => g.mem)), hors = gs.filter(x => !inG.has(x));
-    const sel = `<div class="vgs">${G.filter(g => g.mem.length).map(g => `<section class="b"><h3>${e(g.nom)}${g.anim ? ' : ' + e(agent(g.anim)) : ''}</h3><div class="names">${g.mem.map(tg).join('')}</div></section>`).join('')}${hors.length ? `<section class="b"><h3>Sans groupe</h3><div class="names">${hors.map(tg).join('')}</div></section>` : ''}</div>`;
+    const sel = `<div class="vgs"><div class="names"><button id="vg-all" data-vg="*" class="${w === '*' ? 'on' : ''}" aria-pressed="${w === '*'}"><strong>Tous les groupements</strong></button></div>${G.filter(g => g.mem.length).map(g => `<section class="b"><h3>${e(g.nom)}${g.anim ? ' : ' + e(agent(g.anim)) : ''}</h3><div class="names">${g.mem.map(tg).join('')}</div></section>`).join('')}${hors.length ? `<section class="b"><h3>Sans groupe</h3><div class="names">${hors.map(tg).join('')}</div></section>` : ''}</div>`;
     const lock = lockF('pfm', '<strong>Lecture seule.</strong> Les choix se saisissent dans l’onglet Atelier, par l’animateur. Mot de passe pour corriger ici.');
     if (!w) return lock + '<h2>Choisissez un groupement</h2>' + sel;
-    const l0 = mine(w), ls = mineS(w), l = [...l0, ...ls], t = l.reduce((s, p) => s + ptodo(p), 0);
-    return lock + sel + `<h2>${e(name(w))} : ${l.length ? [l0.length || !ls.length ? pl(l0.length, 'projet ou action', 'projets et actions') : '', ls.length ? pl(ls.length, 'sujet') + ' hors référencement' : ''].filter(Boolean).join(', ') : 'aucun projet ni action'}</h2>${l.map(card).join('')}${l.length ? `<div class="end">${t ? 'Il reste ' + pl(t, 'résultat') + ' à traiter.' : 'Tous les résultats sont traités.'}</div>` : ''}`;
+    const cnt = (l0, ls) => l0.length || ls.length ? [l0.length || !ls.length ? pl(l0.length, 'projet ou action', 'projets et actions') : '', ls.length ? pl(ls.length, 'sujet') + ' hors référencement' : ''].filter(Boolean).join(', ') : 'aucun projet ni action';
+    // un bloc par groupement ; « Tous » reprend chaque groupement (ordre des groupes), puis les éléments sans groupement
+    const ws = w === '*' ? [...new Set([...G.flatMap(g => g.mem), ...hors])].map(x => [x, mine(x), mineS(x)]).concat([[null, P.filter(p => !p.w.length), S.filter(p => !p.w.length)]]).filter(([, a, b]) => a.length + b.length) : [[w, mine(w), mineS(w)]];
+    const all = [...new Set(ws.flatMap(([, a, b]) => [...a, ...b]))], t = all.reduce((s, p) => s + ptodo(p), 0);
+    const dl = doc ? (STR.find(s => s.id === doc) || {}).l || '' : STR.map(s => s.l).join(' et '), ttl = w === '*' ? 'Tous les groupements' : name(w);
+    const blk = ([x, l0, ls]) => `<section class="gp"><h2>${x === null ? 'Sans groupement' : e(name(x))} : ${cnt(l0, ls)}</h2>${[...l0, ...ls].map(card).join('')}</section>`;
+    return lock + sel + `<div class="row sp tb"><div>${filt()}</div><button id="pdf" data-x="pdf">Imprimer / PDF</button></div>
+      <div class="ph"><strong>Atelier stratégie : ${e(ttl)}</strong><br>${e(dl)}. État au ${new Date().toLocaleString('fr-FR', {dateStyle: 'short', timeStyle: 'short'})}.</div>
+      ${w === '*' ? `<p class="s">${ws.length} ${ws.length > 1 ? 'groupements' : 'groupement'}, ${pl(all.length, 'élément')}. Un élément porté par plusieurs groupements figure sous chacun d’eux.</p>` : ''}${ws.length ? ws.map(blk).join('') : '<p>Aucun projet ni action.</p>'}${all.length ? `<div class="end">${t ? 'Il reste ' + pl(t, 'résultat') + ' à traiter.' : 'Tous les résultats sont traités.'}</div>` : ''}`;
   },
   mur() {
     if (!SNAP) return notReady(); if (!STR.length) return ''; const Y = mdoc === 'Y', s = STR.find(x => x.id === mdoc) || STR[0], os = O.filter(o => o.s === s), rg = ['PEPS', 'AV', 'HR'], all = o => [...ofO(o), ...new Set(o.r.flatMap(ofS))].sort((a, b) => rg.indexOf(a.n) - rg.indexOf(b.n) || cmp(a.t, b.t)), mx = Math.max(1, ...O.map(o => all(o).length));
@@ -556,6 +577,7 @@ document.addEventListener('click', ev => {
   if (d.yes) { conf = null; return void yes[d.yes](); }
   if (d.d) { const x = D.get(d.d); return void act(() => write(x.ids.map(i => ['UpdateRecord', CONFIG.tableDecisions, i, rec({val: x.s === d.st ? null : d.st === 'ok' ? 'Accepté' : 'Refusé'})]))); }
   const X = {
+    pdf() { window.print(); },
     chg() { me = null; store.set(null); v = 'rou'; draw(); }, lk() { adm = false; conf = null; asc = null; last = null; draw(); }, maj() { conf = 'maj'; draw(); }, raz() { conf = 'raz'; draw(); }, non() { conf = null; draw(); },
     lu: () => adm && act(async () => { const l = last, p = PM.get(l.p); last = null;
       if (l.neuf && (byP.get(l.p) || []).length < 2) { const d = [...D.values()].filter(x => x.p === l.p).flatMap(x => x.ids), up = await patchSnap(a => a.filter(x => x.id !== l.p)); return write([...d.map(i => ['RemoveRecord', CONFIG.tableDecisions, i]), up, ['RemoveRecord', CONFIG.tableSujets, +l.p.slice(1)]]); }
