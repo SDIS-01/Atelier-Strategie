@@ -110,7 +110,7 @@ header :focus-visible{outline-color:#8e3a41}header button.who{background:#fff;bo
 .c-r{background:#86b898}.c-e{background:#f1cd7a}.c-a{background:#f4d8d2}.eng{color:#a2741c}.rea{color:#3d7a55}
 .pri:hover{background:#a04c52}.sub{border-bottom-width:2px}.say.o{background:#8a7b71}
 /* Mes projets : filtre document, vue tous groupements */
-.tb{margin:4px 0 18px}.gp{margin-top:28px}.gp>h2{border-bottom:2px solid var(--line);padding-bottom:6px}
+.tb{margin:4px 0 18px}.tb>.row{gap:18px}.oh{margin-top:24px;padding:8px 12px;background:var(--zone);border-left:5px solid var(--bar);border-radius:0}.lk .t.pt{font-weight:700}.gp{margin-top:28px}.gp>h2{border-bottom:2px solid var(--line);padding-bottom:6px}
 </style>
 </head>
 <body>
@@ -170,7 +170,7 @@ let byR = new Map(), byP = new Map();                  // liens retenus, par ré
 let me = store.get(), v = 'rou', gid = null, doc = '', open = null, pick = null, q = '', adm = false, bad = false, conf = null, rep = null, det = false;
 let agrp = '', vg = '';                                        // groupement que l'animateur représente aussi (facultatif)
 let spin = 0, rot = 0, tour = {}, t0 = {}, busy = false, stale = false, sigG = '', sigD = '', ready = false, info = null;
-let MOI = null;                                        // Mes projets : dernière sélection affichée, reprise par l'export PDF
+let MOI = null, mv = 'g';                                        // Mes projets : dernière sélection affichée, reprise par l'export PDF
 let mdoc = null, full = {}, asc = null, aq = '', nt = '', ngp = '', last = null;                          // vue collective : document affiché, listes dépliées
 const isS = p => p.n === 'HR', pid = x => /^s/.test(x) ? x : +x, HR = 'Hors référencement';
 const rk = (s, i) => s + '|' + i, dk = (p, r) => p + '|' + r;
@@ -353,13 +353,26 @@ const filt = () => STR.length < 2 ? '' : `<div class="row" role="group" aria-lab
 const loc = x => `<span class="loc"><span class="doc ${x.s.ty}">${e(CONFIG.nomsTypes[x.s.ty])}</span><strong>${e(x.o.t)}</strong></span>`;
 const ordR = (a, b) => STR.indexOf(R.get(a).s) - STR.indexOf(R.get(b).s) || cmp(R.get(a).o.t, R.get(b).o.t) || cmp(R.get(a).t, R.get(b).t);
 const TX = {v: 'Validé', r: 'Retiré', a: 'Ajouté'};
+// boutons Valider / Retirer / Annuler et motif d'un lien projet-résultat
+function ctl(p, r, ed) { const d = D.get(dk(p.id, r)), b = (a, t, c) => `<button id="${a}-${p.id}-${r}" data-a="${a}" data-p="${p.id}" data-r="${e(r)}" class="${c || ''}">${t}</button>`;
+  return `<div class="row">${d ? `<span class="st ${d.a}">${TX[d.a]}${d.s === 'no' ? ', refusé' : d.s === 'ok' ? ', accepté' : ''}</span>${ed ? b('u', 'Annuler') : ''}` : ed ? b('v', 'Valider', 'pri') + b('r', 'Retirer') : '<span class="st">À confirmer</span>'}</div>${d && d.a === 'r' ? (ed ? `<input id="m-${p.id}-${r}" data-m="${e(dk(p.id, r))}" aria-label="Motif du retrait" placeholder="Motif du retrait (facultatif)" value="${e(d.m)}">` : d.m ? `<div class="s">Motif : ${e(d.m)}</div>` : '') : ''}`; }
 function card(p) {
   const ed = canEdit(p), al = p.all.filter(inDoc);
-  const ln = r => { const x = R.get(r), d = D.get(dk(p.id, r)), b = (a, t, c) => `<button id="${a}-${p.id}-${r}" data-a="${a}" data-p="${p.id}" data-r="${e(r)}" class="${c || ''}">${t}</button>`;
-    return `<div class="lk ${x.s.ty} ${ori(p, r) === 'C' ? 'sur' : ''} ${d && d.a === 'r' ? 'ret' : ''}"><div>${loc(x)}<div>${pr(x)}<span class="t">${e(x.t)}</span>${at(x)}</div></div><div class="row">${d ? `<span class="st ${d.a}">${TX[d.a]}${d.s === 'no' ? ', refusé' : d.s === 'ok' ? ', accepté' : ''}</span>${ed ? b('u', 'Annuler') : ''}` : ed ? b('v', 'Valider', 'pri') + b('r', 'Retirer') : '<span class="st">À confirmer</span>'}</div>${d && d.a === 'r' ? (ed ? `<input id="m-${p.id}-${r}" data-m="${e(dk(p.id, r))}" aria-label="Motif du retrait" placeholder="Motif du retrait (facultatif)" value="${e(d.m)}">` : d.m ? `<div class="s">Motif : ${e(d.m)}</div>` : '') : ''}</div>`; };
+  const ln = r => { const x = R.get(r), d = D.get(dk(p.id, r));
+    return `<div class="lk ${x.s.ty} ${ori(p, r) === 'C' ? 'sur' : ''} ${d && d.a === 'r' ? 'ret' : ''}"><div>${loc(x)}<div>${pr(x)}<span class="t">${e(x.t)}</span>${at(x)}</div></div>${ctl(p, r, ed)}</div>`; };
   return `<article class="card ${isS(p) ? 'hr' : ''}"><div class="h">${tag(p)}<h3>${e(p.t)}</h3><span class="s">${pl((byP.get(p.id) || []).filter(inDoc).length, 'résultat relié', 'résultats reliés')}</span></div>${al.length ? '' : `<p class="foot" style="color:var(--red)">${p.all.length ? 'Aucun lien avec ' + e((STR.find(s => s.id === doc) || {}).l0 || 'ce document') + '.' : 'Aucun résultat identifié ni proposé pour l’instant.'}</p>`}
   ${['E', 'C', 'A'].map(o => { const l = al.filter(r => ori(p, r) === o).sort(ordR); return l.length ? `<div class="og ${o}">${ORI[o]}</div>${l.map(ln).join('')}` : ''; }).join('')}
   ${ed ? `<div class="foot"><button id="add-${p.id}" data-pick="${p.id}" aria-expanded="${pick === p.id}">${pick === p.id ? 'Fermer la liste' : 'Ajouter un résultat'}</button>${pick === p.id ? `<div class="pick"><input id="q" type="search" aria-label="Rechercher un résultat" placeholder="Rechercher un résultat ou une orientation" value="${e(q)}"><div class="opts" id="opts">${opts(p)}</div></div>` : ''}</div>` : ''}</article>`;
+}
+// vue par orientation : résultats attendus du document, avec en face les projets de la sélection
+function oriView(all, tous) {
+  const lk = new Map(); all.forEach(p => p.all.filter(inDoc).forEach(r => { if (!lk.has(r)) lk.set(r, []); lk.get(r).push(p); }));
+  const h = STR.filter(s => !doc || s.id === doc).map(s => { const ors = new Map();
+    [...R.values()].filter(r => r.s === s && (lk.has(r.k) || (tous && !r.hid && r.at !== 'A'))).forEach(r => { if (!ors.has(r.o.t)) ors.set(r.o.t, []); ors.get(r.o.t).push(r); });
+    if (!ors.size) return '';
+    return `<section class="gp"><h2>${e(s.l)}</h2>${[...ors].sort((a, b) => cmp(a[0], b[0])).map(([o, l]) => `<h3 class="oh">${e(o)} <span class="s">${pl(l.length, 'résultat')}</span></h3>${l.sort((a, b) => cmp(a.t, b.t)).map(r => { const ps = (lk.get(r.k) || []).sort((a, b) => cmp(a.t, b.t));
+      return `<article class="card"><div class="h"><h3>${pr(r)}${e(r.t)}${at(r)}</h3><span class="s">${pl(ps.length, 'projet lié', 'projets liés')}</span></div>${ps.length ? ps.map(p => `<div class="lk ${s.ty} ${ori(p, r.k) === 'C' ? 'sur' : ''} ${(D.get(dk(p.id, r.k)) || {}).a === 'r' ? 'ret' : ''}"><div>${tag(p)} <span class="t pt">${e(p.t)}</span><div class="s">${e(p.w.join(', ') || 'Sans groupement')} · ${OL[ori(p, r.k)]}</div></div>${ctl(p, r.k, canEdit(p))}</div>`).join('') : '<p class="foot" style="color:var(--red)">Aucun projet ni action.</p>'}</article>`; }).join('')}`).join('')}</section>`; }).join('');
+  return h || '<p>Aucun résultat attendu pour cette sélection.</p>';
 }
 function opts(p) {
   const w = q.split(/\s+/).map(norm).filter(Boolean), l = [...R.values()].filter(r => !r.hid && !p.all.includes(r.k) && w.every(x => norm(r.t + ' ' + r.o.t + ' ' + r.s.l).includes(x)));
@@ -432,8 +445,8 @@ const V = {
     const dl = doc ? (STR.find(s => s.id === doc) || {}).l || '' : STR.map(s => s.l).join(' et '), ttl = w === '*' ? 'Tous les groupements' : name(w);
     MOI = {ws, all, ttl, dl, tous: w === '*'};
     const blk = ([x, l0, ls]) => `<section class="gp"><h2>${x === null ? 'Sans groupement' : e(name(x))} : ${cnt(l0, ls)}</h2>${[...l0, ...ls].map(card).join('')}</section>`;
-    return lock + sel + `<div class="row sp tb"><div>${filt()}</div><span class="row"><button id="pdf" data-x="pdf">PDF par groupement</button><button id="pdfo" data-x="pdfo">PDF par orientation</button></span></div>
-      ${w === '*' ? `<p class="s">${ws.length} ${ws.length > 1 ? 'groupements' : 'groupement'}, ${pl(all.length, 'élément')}. Un élément porté par plusieurs groupements figure sous chacun d’eux.</p>` : ''}${ws.length ? ws.map(blk).join('') : '<p>Aucun projet ni action.</p>'}${all.length ? `<div class="end">${t ? 'Il reste ' + pl(t, 'résultat') + ' à traiter.' : 'Tous les résultats sont traités.'}</div>` : ''}`;
+    return lock + sel + `<div class="row sp tb"><div class="row"><span class="row" role="group" aria-label="Affichage">${[['g', 'Par groupement'], ['o', 'Par orientation']].map(([k, t]) => `<button id="mv-${k}" data-mv="${k}" class="${mv === k ? 'on' : ''}" aria-pressed="${mv === k}">${t}</button>`).join('')}</span>${filt()}</div><span class="row"><button id="pdf" data-x="pdf">PDF par groupement</button><button id="pdfo" data-x="pdfo">PDF par orientation</button></span></div>
+      ${mv === 'o' ? oriView(all, w === '*') : (w === '*' ? `<p class="s">${ws.length} ${ws.length > 1 ? 'groupements' : 'groupement'}, ${pl(all.length, 'élément')}. Un élément porté par plusieurs groupements figure sous chacun d’eux.</p>` : '') + (ws.length ? ws.map(blk).join('') : '<p>Aucun projet ni action.</p>')}${all.length ? `<div class="end">${t ? 'Il reste ' + pl(t, 'résultat') + ' à traiter.' : 'Tous les résultats sont traités.'}</div>` : ''}`;
   },
   mur() {
     if (!SNAP) return notReady(); if (!STR.length) return ''; const Y = mdoc === 'Y', s = STR.find(x => x.id === mdoc) || STR[0], os = O.filter(o => o.s === s), rg = ['PEPS', 'AV', 'HR'], all = o => [...ofO(o), ...new Set(o.r.flatMap(ofS))].sort((a, b) => rg.indexOf(a.n) - rg.indexOf(b.n) || cmp(a.t, b.t)), mx = Math.max(1, ...O.map(o => all(o).length));
@@ -677,6 +690,7 @@ document.addEventListener('click', ev => {
   if (d.v) { if (d.v !== v) { asc = null; last = null; adm = bad = false; conf = null; } v = d.v; pick = null; clearTimeout(spin); spin = 0; return draw(); }
   if (busy) return;
   if (d.vg) { vg = d.vg; pick = null; return draw(); }
+  if (d.mv) { mv = d.mv; pick = null; return draw(); }
   if (d.me) { me = d.me; store.set(me); agrp = ''; return draw(); }
   if (d.doc !== undefined) { doc = d.doc; open = null; return draw(); }
   if (d.a) { const p = PM.get(pid(d.p)); if (d.a === 'a') { pick = null; q = ''; } return void act(() => decide(p, d.r, d.a)); }
