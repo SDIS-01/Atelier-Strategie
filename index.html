@@ -430,9 +430,9 @@ const V = {
     const ws = w === '*' ? [...new Set([...G.flatMap(g => g.mem), ...hors])].map(x => [x, mine(x), mineS(x)]).concat([[null, P.filter(p => !p.w.length), S.filter(p => !p.w.length)]]).filter(([, a, b]) => a.length + b.length) : [[w, mine(w), mineS(w)]];
     const all = [...new Set(ws.flatMap(([, a, b]) => [...a, ...b]))], t = all.reduce((s, p) => s + ptodo(p), 0);
     const dl = doc ? (STR.find(s => s.id === doc) || {}).l || '' : STR.map(s => s.l).join(' et '), ttl = w === '*' ? 'Tous les groupements' : name(w);
-    MOI = {ws, all, ttl, dl};
+    MOI = {ws, all, ttl, dl, tous: w === '*'};
     const blk = ([x, l0, ls]) => `<section class="gp"><h2>${x === null ? 'Sans groupement' : e(name(x))} : ${cnt(l0, ls)}</h2>${[...l0, ...ls].map(card).join('')}</section>`;
-    return lock + sel + `<div class="row sp tb"><div>${filt()}</div><button id="pdf" data-x="pdf">Exporter en PDF</button></div>
+    return lock + sel + `<div class="row sp tb"><div>${filt()}</div><span class="row"><button id="pdf" data-x="pdf">PDF par groupement</button><button id="pdfo" data-x="pdfo">PDF par orientation</button></span></div>
       ${w === '*' ? `<p class="s">${ws.length} ${ws.length > 1 ? 'groupements' : 'groupement'}, ${pl(all.length, 'élément')}. Un élément porté par plusieurs groupements figure sous chacun d’eux.</p>` : ''}${ws.length ? ws.map(blk).join('') : '<p>Aucun projet ni action.</p>'}${all.length ? `<div class="end">${t ? 'Il reste ' + pl(t, 'résultat') + ' à traiter.' : 'Tous les résultats sont traités.'}</div>` : ''}`;
   },
   mur() {
@@ -501,8 +501,8 @@ const script = u => new Promise((ok, ko) => { const x = document.createElement('
 async function pdfLib() { if (window.pdfMake && pdfMake.vfs) return; const b = 'https://cdn.jsdelivr.net/npm/pdfmake@0.2.10/build/'; await script(b + 'pdfmake.min.js'); await script(b + 'vfs_fonts.js'); }
 function pdfData() { // reprend la sélection affichée (groupement ou tous) et le filtre de document
   const M = MOI, dt = new Date().toLocaleDateString('fr-FR');
-  const it = p => ({t: p.t, n: p.n, l: p.all.filter(inDoc).sort(ordR).map(r => { const x = R.get(r), d = D.get(dk(p.id, r));
-    return {ty: x.s.ty === 'PE' ? 'PE' : 'SDACR', o: x.o.t, t: x.t, pr: x.pr, re: x.at === 'R', ori: OL[ori(p, r)], a: d ? d.a : '', s: d ? d.s : '', m: d && d.a === 'r' ? d.m : ''}; })});
+  const it = p => ({t: p.t, n: p.n, w: p.w, l: p.all.filter(inDoc).sort(ordR).map(r => { const x = R.get(r), d = D.get(dk(p.id, r));
+    return {k: r, ty: x.s.ty === 'PE' ? 'PE' : 'SDACR', o: x.o.t, t: x.t, pr: x.pr, re: x.at === 'R', ori: OL[ori(p, r)], a: d ? d.a : '', s: d ? d.s : '', m: d && d.a === 'r' ? d.m : ''}; })});
   const blocs = M.ws.map(([x, a, b]) => ({nom: x === null ? 'Sans groupement' : name(x), items: [...a, ...b].map(it)}));
   return {titre: 'Atelier stratégie : projets et résultats attendus', sous: `${M.ttl} – ${M.dl} – situation au ${dt}`, pied: `Atelier stratégie – ${M.ttl} – situation au ${dt}`,
     vide: doc ? 'Aucun lien avec ce document.' : 'Aucun résultat identifié ni proposé.', blocs, tous: M.all.map(it),
@@ -562,6 +562,60 @@ function pdfDoc(X) {
     content: [...syn, ...det]};
 }
 async function exportPdf() { if (!MOI || v !== 'moi') throw new Error('choisissez d’abord un groupement'); await pdfLib(); const X = pdfData(); pdfMake.createPdf(pdfDoc(X)).download(X.fic); }
+
+// export classé par document : {titre, sous, pied, docs: [{nom, ors: [{nom, res: [{t, pr, re, l: [{pt, pn, w, ori, a, s, m}]}]}]}]}
+function pdfOri(X) {
+  const NV = '#2c4a6e', GR = '#6b6b6b', OK = '#3d7a55', KO = '#a8434a', AT = '#b0702a', LI = '#dfe3e8';
+  const NAT = {PEPS: ['PEPS', '#5a83b8'], AV: ['AV', '#4a7aa8'], HR: ['Hors réf.', '#b0702a']}, PR = {1: '#b01722', 2: '#8a5a00', 3: '#4b6474'};
+  const st = res => { let n = 0, ok = 0, ko = 0, cv = 0; res.forEach(r => { if (r.l.some(x => x.a !== 'r')) cv++; r.l.forEach(x => { n++; if (x.a === 'r') ko++; else if (x.a) ok++; }); }); return {r: res.length, cv, n, ok, ko, at: n - ok - ko, pc: res.length ? Math.round(cv / res.length * 100) : 0}; };
+  const barre = (g, w, h) => ({canvas: [{type: 'rect', x: 0, y: 0, w, h, color: '#eeeae6'}, ...(g.r ? [{type: 'rect', x: 0, y: 0, w: g.cv / g.r * w, h, color: OK}] : [])]});
+  const num = v => ({text: String(v), alignment: 'center'}), lay = {hLineWidth: () => 0.5, vLineWidth: () => 0.5, hLineColor: () => LI, vLineColor: () => LI, paddingTop: () => 5, paddingBottom: () => 5, paddingLeft: () => 6, paddingRight: () => 6};
+  const T = st(X.docs.flatMap(d => d.ors.flatMap(o => o.res)));
+
+  const syn = [{text: X.titre, style: 'h1', id: 'syn'}, {text: X.sous, color: GR, fontSize: 10, margin: [0, 2, 0, 22]},
+    {columns: [
+      {width: 130, stack: [{text: T.pc + ' %', fontSize: 30, bold: true, color: NV}, {text: 'résultats couverts', color: GR, fontSize: 9}, {text: '(au moins un projet non retiré)', color: GR, fontSize: 7}]},
+      {width: 120, stack: [{text: String(T.ok), fontSize: 30, bold: true, color: OK}, {text: 'liens confirmés', color: GR, fontSize: 9}, {text: '(validés ou ajoutés)', color: GR, fontSize: 7}]},
+      {width: '*', margin: [0, 8, 0, 0], stack: [barre(T, 510, 16), {margin: [0, 8, 0, 0], columns: [[OK, 'Couverts : ' + T.cv], ['#eeeae6', 'Sans projet : ' + (T.r - T.cv)]].flatMap(([c, t]) => [{width: 12, canvas: [{type: 'rect', x: 0, y: 1.5, w: 8, h: 8, color: c}]}, {width: 'auto', text: t, fontSize: 8.5, margin: [0, 0, 22, 0]}])},
+        {text: `${T.r} résultats attendus, ${T.n} liens proposés : ${T.ok} confirmés, ${T.ko} retirés, ${T.at} à confirmer`, fontSize: 10, margin: [0, 10, 0, 0]}]}]},
+    {text: 'Cliquez sur une orientation pour accéder à son détail.', fontSize: 7.5, color: GR, margin: [0, 22, 0, 4]},
+    {table: {headerRows: 1, widths: ['*', 52, 52, 52, 56, 48, 58, 150], body: [
+      ['Orientation', 'Résultats', 'Couverts', 'Liens', 'Confirmés', 'Retirés', 'À confirmer', 'Couverture'].map((t, i) => ({text: t, style: 'th1', alignment: i && i < 7 ? 'center' : 'left'})),
+      ...X.docs.flatMap((d, i) => [[{text: d.nom, bold: true, color: '#fff', fillColor: NV, colSpan: 8}, {}, {}, {}, {}, {}, {}, {}],
+        ...d.ors.map((o, j) => { const g = st(o.res); return [{text: o.nom, color: NV, linkToDestination: `o${i}_${j}`}, num(g.r), num(g.cv), num(g.n), num(g.ok), num(g.ko), {text: String(g.at), alignment: 'center', bold: !!g.at, color: g.at ? AT : null}, {columns: [{text: g.pc + ' %', width: 32, bold: true, color: NV}, {width: '*', margin: [0, 2, 0, 0], ...barre(g, 100, 7)}]}].map(c => ({...c, fillColor: j % 2 ? null : '#f6f6f6'})); })])
+    ]}, layout: {...lay, fillColor: r => r === 0 ? '#e8edf3' : null}}];
+
+  const det = X.docs.map((d, i) => { const body = [['Résultat attendu', 'Prio.', 'Projet ou action', 'Groupement', 'Origine', 'Décision'].map(t => ({text: t, style: 'th'}))], debut = new Set([1]);
+    d.ors.forEach((o, j) => { const g = st(o.res); debut.add(body.length);
+      body.push([{text: [{text: o.nom, bold: true}, {text: `   ${g.r} résultats, couverture ${g.pc} %`}], colSpan: 5, id: `o${i}_${j}`, style: 'sec'}, {}, {}, {}, {}, {text: 'Retour à la synthèse', linkToDestination: 'syn', style: 'sec', alignment: 'right', color: NV, fontSize: 7.5}]);
+      o.res.forEach((r, k) => { const fc = k % 2 ? '#f6f6f6' : null, rc = {text: [r.t, r.re ? {text: '  (réalisé)', color: OK, bold: true} : ''], fillColor: fc}, pc = {text: r.pr ? 'P' + r.pr : '-', bold: true, alignment: 'center', color: PR[r.pr] || GR, fillColor: fc};
+        debut.add(body.length);
+        if (!r.l.length) return body.push([rc, pc, {text: 'Aucun projet ni action', colSpan: 4, italics: true, color: KO, fillColor: fc}, {}, {}, {}]);
+        r.l.forEach((x, m) => { const dc = !x.a ? ['À confirmer', AT] : x.a === 'r' ? ['Retiré', KO] : [x.a === 'v' ? 'Validé' : 'Ajouté', OK], nt = NAT[x.pn] || [x.pn, GR];
+          body.push([m ? {text: '', fillColor: fc} : rc, m ? {text: '', fillColor: fc} : pc,
+            {text: [{text: nt[0] + '  ', bold: true, color: nt[1], fontSize: 7}, x.pt], fillColor: fc},
+            {text: x.w || '-', color: GR, fillColor: fc}, {text: x.ori, fillColor: fc},
+            {stack: [{text: dc[0] + (x.s === 'no' ? ', refusé' : x.s === 'ok' ? ', accepté' : ''), bold: true, color: dc[1]}, ...(x.m ? [{text: 'Motif : ' + x.m, fontSize: 7, color: GR}] : [])], fillColor: fc}]); }); }); });
+    return [{text: d.nom + ' : détail', style: 'h2', pageBreak: 'before', margin: [0, 0, 0, 8]},
+      {table: {headerRows: 1, dontBreakRows: true, widths: [230, 28, '*', 110, 48, 92], body},
+       layout: {...lay, hLineWidth: r => debut.has(r) || r === body.length ? 0.8 : 0.3, hLineColor: r => debut.has(r) || r === body.length ? '#c9d0d8' : '#ececec', paddingTop: () => 3, paddingBottom: () => 3}}]; });
+
+  return {pageSize: 'A4', pageOrientation: 'landscape', pageMargins: [40, 36, 40, 38], info: {title: X.titre},
+    defaultStyle: {fontSize: 8, lineHeight: 1.15, color: '#26211e'},
+    styles: {h1: {fontSize: 18, bold: true, color: NV}, h2: {fontSize: 15, bold: true, color: NV},
+      th: {bold: true, color: '#fff', fillColor: NV, fontSize: 8}, th1: {bold: true, color: NV, fontSize: 8.5}, sec: {fillColor: '#e8edf3', color: NV, fontSize: 8.5}},
+    footer: (c, n) => ({margin: [40, 12, 40, 0], fontSize: 7.5, color: GR, columns: [X.pied, {text: c + ' / ' + n, alignment: 'right', width: 60}]}),
+    content: [...syn, ...det.flat()]};
+}
+function pdfDataOri() { // même sélection, classée document > orientation > résultat attendu
+  const X = pdfData(), lk = new Map();
+  X.tous.forEach(p => p.l.forEach(x => { if (!lk.has(x.k)) lk.set(x.k, []); lk.get(x.k).push({pt: p.t, pn: p.n, w: p.w.join(', '), ori: x.ori, a: x.a, s: x.s, m: x.m}); }));
+  const docs = STR.filter(s => !doc || s.id === doc).map(s => { const rs = [...R.values()].filter(r => r.s === s && (lk.has(r.k) || (MOI.tous && !r.hid && r.at !== 'A'))), ors = new Map();
+    rs.forEach(r => { const o = r.o.t; if (!ors.has(o)) ors.set(o, []); ors.get(o).push({t: r.t, pr: r.pr, re: r.at === 'R', l: (lk.get(r.k) || []).sort((a, b) => cmp(a.pt, b.pt))}); });
+    return {nom: s.l, ors: [...ors].sort((a, b) => cmp(a[0], b[0])).map(([nom, res]) => ({nom, res: res.sort((a, b) => cmp(a.t, b.t))}))}; }).filter(d => d.ors.length);
+  return {titre: 'Atelier stratégie : résultats attendus et projets liés', sous: X.sous, pied: X.pied, docs, fic: X.fic.replace(/^Atelier_/, 'Atelier_orientations_')};
+}
+async function exportPdfOri() { if (!MOI || v !== 'moi') throw new Error('choisissez d’abord un groupement'); await pdfLib(); const X = pdfDataOri(); if (!X.docs.length) throw new Error('aucun résultat attendu relié pour cette sélection'); pdfMake.createPdf(pdfOri(X)).download(X.fic); }
 
 /* ---------- rendu ---------- */
 function draw() {
@@ -636,7 +690,7 @@ document.addEventListener('click', ev => {
   if (d.yes) { conf = null; return void yes[d.yes](); }
   if (d.d) { const x = D.get(d.d); return void act(() => write(x.ids.map(i => ['UpdateRecord', CONFIG.tableDecisions, i, rec({val: x.s === d.st ? null : d.st === 'ok' ? 'Accepté' : 'Refusé'})]))); }
   const X = {
-    pdf: () => act(exportPdf),
+    pdf: () => act(exportPdf), pdfo: () => act(exportPdfOri),
     chg() { me = null; store.set(null); v = 'rou'; draw(); }, lk() { adm = false; conf = null; asc = null; last = null; draw(); }, maj() { conf = 'maj'; draw(); }, raz() { conf = 'raz'; draw(); }, non() { conf = null; draw(); },
     lu: () => adm && act(async () => { const l = last, p = PM.get(l.p); last = null;
       if (l.neuf && (byP.get(l.p) || []).length < 2) { const d = [...D.values()].filter(x => x.p === l.p).flatMap(x => x.ids), up = await patchSnap(a => a.filter(x => x.id !== l.p)); return write([...d.map(i => ['RemoveRecord', CONFIG.tableDecisions, i]), up, ['RemoveRecord', CONFIG.tableSujets, +l.p.slice(1)]]); }
