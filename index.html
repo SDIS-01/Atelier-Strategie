@@ -110,7 +110,7 @@ header :focus-visible{outline-color:#8e3a41}header button.who{background:#fff;bo
 .c-r{background:#86b898}.c-e{background:#f1cd7a}.c-a{background:#f4d8d2}.eng{color:#a2741c}.rea{color:#3d7a55}
 .pri:hover{background:#a04c52}.sub{border-bottom-width:2px}.say.o{background:#8a7b71}
 /* Mes projets : filtre document, vue tous groupements */
-.tb{margin:4px 0 18px}.tb>.row{gap:18px}.oh{margin-top:24px;padding:8px 12px;background:var(--zone);border-left:5px solid var(--bar);border-radius:0}.lk .t.pt{font-weight:700}.gp{margin-top:28px}.gp>h2{border-bottom:2px solid var(--line);padding-bottom:6px}
+.tb{margin:4px 0 18px}.tb>.row{gap:18px}.oh{margin-top:24px;padding:8px 12px;background:var(--zone);border-left:5px solid var(--bar);border-radius:0}.lk .t.pt{font-weight:700}.asf{border-top:1px solid var(--line)}.asf .pick{padding:0 14px 14px;margin:0}.gp{margin-top:28px}.gp>h2{border-bottom:2px solid var(--line);padding-bottom:6px}
 </style>
 </head>
 <body>
@@ -371,7 +371,7 @@ function oriView(all, tous) {
     [...R.values()].filter(r => r.s === s && (lk.has(r.k) || (tous && !r.hid && r.at !== 'A'))).forEach(r => { if (!ors.has(r.o.t)) ors.set(r.o.t, []); ors.get(r.o.t).push(r); });
     if (!ors.size) return '';
     return `<section class="gp"><h2>${e(s.l)}</h2>${[...ors].sort((a, b) => cmp(a[0], b[0])).map(([o, l]) => `<h3 class="oh">${e(o)} <span class="s">${pl(l.length, 'résultat')}</span></h3>${l.sort((a, b) => cmp(a.t, b.t)).map(r => { const ps = (lk.get(r.k) || []).sort((a, b) => cmp(a.t, b.t));
-      return `<article class="card"><div class="h"><h3>${pr(r)}${e(r.t)}${at(r)}</h3><span class="s">${pl(ps.length, 'projet lié', 'projets liés')}</span></div>${ps.length ? ps.map(p => `<div class="lk ${s.ty} ${ori(p, r.k) === 'C' ? 'sur' : ''} ${(D.get(dk(p.id, r.k)) || {}).a === 'r' ? 'ret' : ''}"><div>${tag(p)} <span class="t pt">${e(p.t)}</span><div class="s">${e(p.w.join(', ') || 'Sans groupement')} · ${OL[ori(p, r.k)]}</div></div>${ctl(p, r.k, canEdit(p))}</div>`).join('') : '<p class="foot" style="color:var(--red)">Aucun projet ni action.</p>'}</article>`; }).join('')}`).join('')}</section>`; }).join('');
+      return `<article class="card"><div class="h"><h3>${pr(r)}${e(r.t)}${at(r)}</h3><span class="s">${pl(ps.length, 'projet lié', 'projets liés')}</span></div>${ps.length ? ps.map(p => `<div class="lk ${s.ty} ${ori(p, r.k) === 'C' ? 'sur' : ''} ${(D.get(dk(p.id, r.k)) || {}).a === 'r' ? 'ret' : ''}"><div>${tag(p)} <span class="t pt">${e(p.t)}</span><div class="s">${e(p.w.join(', ') || 'Sans groupement')} · ${OL[ori(p, r.k)]}</div></div>${ctl(p, r.k, canEdit(p))}</div>`).join('') : '<p class="foot" style="color:var(--red)">Aucun projet ni action.</p>'}<div class="asf">${ascBtn('r' + r.k, '<span class="s">Relier un autre projet ou une action à ce résultat</span>', 'Associer un projet')}</div></article>`; }).join('')}`).join('')}</section>`; }).join('');
   return h || '<p>Aucun résultat attendu pour cette sélection.</p>';
 }
 function opts(p) {
